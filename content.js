@@ -137,6 +137,7 @@
   let subsEl, origEl, transEl, fabBtn, toggleSubsBtn, panelEl;
   let panelOpen = false;
   let lastRenderKey = '';
+  let lastSyncPreview = '';
   let lastRect = { l: -1, t: -1, w: -1, h: -1 };
   let lastPlaying = null;
   let hermesCatalog = { providers: [] };
@@ -1129,12 +1130,21 @@
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid2 .field { margin-bottom: 0; }
     .hint { margin: 2px 0 8px; font-size: 12px; color: #9bb0d1; line-height: 1.5; word-break: keep-all; }
+    #syncPreview { color: #cfe0ff; background: rgba(91, 157, 255, 0.10); border: 1px solid rgba(91, 157, 255, 0.22); border-radius: 8px; padding: 6px 8px; margin: 4px 0 8px; }
     .range { margin: 8px 0 10px; }
     .rlab { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; color: var(--muted); margin-bottom: 3px; }
     .rlab b { color: #e0ebff; font-size: 13px; font-weight: 700; }
     input[type="range"] { width: 100%; accent-color: #6ea0ff; height: 22px; cursor: pointer; }
     .check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #d7e3f8; cursor: pointer; margin-top: 4px; }
     .check input { width: 17px; height: 17px; accent-color: #6ea0ff; margin: 0; }
+    .donate { margin: 14px 0 2px; padding: 12px; border: 1px solid rgba(255, 196, 92, 0.28); border-radius: 12px; background: rgba(255, 176, 64, 0.07); }
+    .donate-title { color: #ffd493; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+    .donate-desc { margin: 0 0 8px; color: #b9c8e2; font-size: 12px; line-height: 1.55; word-break: keep-all; }
+    .donate-desc a { color: #9cc4ff; }
+    .sol-row { display: flex; align-items: center; gap: 6px; }
+    .sol-row code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 11px; padding: 6px 7px; border-radius: 7px; background: rgba(8, 14, 27, 0.72); color: #dce9ff; border: 1px solid rgba(140, 170, 230, 0.18); user-select: all; }
+    .sol-row .ghost { flex: 0 0 auto; padding: 7px 9px; font-size: 12px; }
+    .donate-note { margin: 7px 0 0; color: #91a4c4; font-size: 11px; line-height: 1.45; word-break: keep-all; }
     .actions {
       position: sticky; bottom: 0; z-index: 2;
       display: flex; gap: 8px; margin: 10px -16px 0; padding: 12px 16px 14px;
@@ -1339,10 +1349,20 @@
             <input id="syncMs" type="range" min="-5000" max="5000" step="100">
           </div>
           <p class="hint">싱크는 +면 자막이 더 늦게, −면 더 빨리 나옵니다.</p>
+          <p class="hint" id="syncPreview"></p>
           <label class="check"><input id="preciseSync" type="checkbox"> 정밀 싱크 (긴 자막을 문장·구간별로 나눠 표시)</label>
           <label class="check"><input id="enabled" type="checkbox"> 자막 표시 (끄면 번역 자막을 영상에서 숨김)</label>
           <label class="check"><input id="autoRun" type="checkbox"> 영상 열면 자동으로 번역</label>
         </section>
+        <div class="donate" aria-label="후원과 문의">
+          <div class="donate-title">☕ 무료로 쓰고 계시다면 후원해 주세요</div>
+          <p class="donate-desc">이 확장은 무료입니다. 후원해 주시면 큰 힘이 됩니다.<br>문의·수정 요청은 <a href="mailto:sovit79@gmail.com">sovit79@gmail.com</a>으로 보내주시면 반영해 드리겠습니다.</p>
+          <div class="sol-row">
+            <code id="solAddr">7ezFFRe8fvEPPFySXcgUZoh9sHWN7De7gDCEVceVgDGm</code>
+            <button id="copySolBtn" type="button" class="ghost">복사</button>
+          </div>
+          <p class="donate-note">SOL · USDC · USDT (SPL 전용) · 다른 네트워크로 보내면 복구되지 않습니다.</p>
+        </div>
         <div class="actions">
           <button id="runBtn" class="primary" type="button">번역 다시 실행</button>
           <button id="clearCacheBtn" class="ghost" type="button">캐시 삭제</button>
@@ -1874,6 +1894,10 @@
       settings.syncMs = clampNum(e.target.value, -5000, 5000, DEFAULTS.syncMs);
       saveSettings();
       updateRangeLabels();
+      // Adjusting sync is a request to *see* the change. If subtitles are
+      // currently hidden, silently updating settings looks like "sync does
+      // nothing" — turn them back on right away.
+      if (!settings.enabled) setEnabled(true);
       lastRenderKey = '';
     });
     q('#preciseSync').addEventListener('change', (e) => {
@@ -1924,6 +1948,45 @@
         setStatus('캐시 삭제 실패: ' + ((e && e.message) || e), 'err');
       }
     });
+
+    const copySolBtn = q('#copySolBtn');
+    if (copySolBtn) {
+      copySolBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const btn = q('#copySolBtn');
+        const addr = String((q('#solAddr') && q('#solAddr').textContent) || '').trim();
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(addr);
+            ok = true;
+          }
+        } catch (err) {
+          ok = false;
+        }
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = addr;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            (document.body || document.documentElement).appendChild(ta);
+            ta.focus();
+            ta.select();
+            ok = document.execCommand('copy');
+            ta.remove();
+          } catch (err) {
+            ok = false;
+          }
+        }
+        if (btn) {
+          btn.textContent = ok ? '복사됨!' : '길게 눌러 복사';
+          setTimeout(() => {
+            if (btn.isConnected) btn.textContent = '복사';
+          }, 1600);
+        }
+      });
+    }
 
     q('#closeBtn').addEventListener('click', () => closePanel());
   }
@@ -2015,8 +2078,13 @@
       const pending = state.cues.length && state.translations.some((t) => !t);
       if (state.cues.length && !pending) {
         setStatus(`자막 표시를 켰습니다 · 자막 ${state.cues.length}줄`, 'ok');
-      } else if (hasLLMConfig() && (pending || settings.autoRun)) {
-        setStatus(pending ? '이어서 번역 중…' : '번역을 준비하는 중…', 'busy');
+      } else if (!state.cues.length || (hasLLMConfig() && (pending || settings.autoRun))) {
+        // After a page reload the saved translation cache is only loaded by
+        // processVideo(). Clicking "자막 켜기" must not be a silent no-op.
+        setStatus(
+          !state.cues.length ? '저장된 번역을 불러오는 중…' : pending ? '이어서 번역 중…' : '번역을 준비하는 중…',
+          'busy'
+        );
         scheduleProcess(120);
       } else {
         setStatus('자막을 켰습니다. “번역 다시 실행”을 누르세요.', 'idle');
@@ -2097,6 +2165,27 @@
     ensureParents();
   }
 
+  function updateSyncPreview(cue, o, tr, mode) {
+    const el = q('#syncPreview');
+    if (!el) return;
+    const sec = settings.syncMs / 1000;
+    const off = `${sec > 0 ? '+' : ''}${sec.toFixed(1)}초`;
+    let msg;
+    if (!state.cues.length) {
+      msg = `현재 싱크 ${off} · 자막 데이터를 불러오면 여기에 미리보기가 표시됩니다.`;
+    } else if (!cue) {
+      msg = `현재 위치 ${off}: 표시할 자막이 없습니다.`;
+    } else {
+      const line = mode === 'original' ? o : mode === 'both' ? (tr ? `${o} → ${tr}` : o) : tr || o;
+      const short = line.length > 70 ? line.slice(0, 70) + '…' : line;
+      msg = `현재 위치 ${off}: “${short}”`;
+    }
+    if (msg !== lastSyncPreview) {
+      lastSyncPreview = msg;
+      el.textContent = msg;
+    }
+  }
+
   function renderSubtitleNow() {
     if (!origEl || !transEl) return;
     if (!settings.enabled) {
@@ -2146,6 +2235,7 @@
     }
     if (key === lastRenderKey) return;
     lastRenderKey = key;
+    updateSyncPreview(cue, o, tr, mode);
 
     if (!cue) {
       origEl.style.display = 'none';
