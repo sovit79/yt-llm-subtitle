@@ -1,0 +1,469 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import '../lib.js';
+
+const L = globalThis.YTSubLib;
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+
+// --- buildEndpoint ----------------------------------------------------------
+assert.equal(L.buildEndpoint('https://api.openai.com/v1'), 'https://api.openai.com/v1/chat/completions');
+assert.equal(L.buildEndpoint('https://api.openai.com/v1/'), 'https://api.openai.com/v1/chat/completions');
+assert.equal(L.buildEndpoint('https://api.openai.com/v1/chat/completions'), 'https://api.openai.com/v1/chat/completions');
+assert.equal(L.buildEndpoint('https://api.openai.com/v1/chat/completions/'), 'https://api.openai.com/v1/chat/completions');
+assert.equal(L.buildEndpoint('http://127.0.0.1:8788'), 'http://127.0.0.1:8788/v1/chat/completions');
+assert.equal(L.buildEndpoint('https://opencode.ai/zen/go/v1'), 'https://opencode.ai/zen/go/v1/chat/completions');
+assert.equal(L.buildEndpoint('https://generativelanguage.googleapis.com/v1beta/openai'), 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+assert.equal(L.buildEndpoint('https://api.z.ai/api/paas/v4'), 'https://api.z.ai/api/paas/v4/chat/completions');
+assert.equal(L.buildEndpoint('https://api.kilo.ai/api/gateway'), 'https://api.kilo.ai/api/gateway/chat/completions');
+assert.equal(L.buildEndpoint('https://api.openai.com'), 'https://api.openai.com/v1/chat/completions');
+assert.equal(L.buildEndpoint('https://api.openai.com/'), 'https://api.openai.com/v1/chat/completions');
+assert.equal(
+  L.buildEndpoint('https://x.openai.azure.com/openai/deployments/d/chat/completions?api-version=2024-10-21'),
+  'https://x.openai.azure.com/openai/deployments/d/chat/completions?api-version=2024-10-21'
+);
+assert.equal(L.buildEndpoint('https://host/v1?api-version=x'), 'https://host/v1/chat/completions?api-version=x');
+assert.equal(L.buildEndpoint('"https://api.openai.com/v1"'), 'https://api.openai.com/v1/chat/completions');
+assert.equal(L.buildEndpoint(''), '');
+// Every provider in the Hermes catalog must map to its real chat endpoint.
+const catalog = JSON.parse(fs.readFileSync(path.join(root, 'hermes-llms.json'), 'utf8'));
+assert.ok(Array.isArray(catalog.providers) && catalog.providers.length >= 30);
+for (const prov of catalog.providers) {
+  const expected = String(prov.baseUrl).replace(/\/+$/, '') + '/chat/completions';
+  assert.equal(L.buildEndpoint(prov.baseUrl), expected, `provider ${prov.id} endpoint`);
+}
+// trusted caption URL check
+for (const u of ['https://www.youtube.com/api/timedtext?x=1', 'https://manifest.googlevideo.com/api/manifest/timedtext', '/api/timedtext?v=1', 'https://video.google.com/timedtext']) {
+  assert.equal(L.isTrustedCaptionUrl(u), true, u);
+}
+for (const u of ['https://evil.example/timedtext', 'https://youtube.com.evil.example/x', 'http://localhost:8080/x', 'javascript:alert(1)', '']) {
+  assert.equal(L.isTrustedCaptionUrl(u), false, u);
+}
+
+// --- parseJson3 -------------------------------------------------------------
+const json3 = {
+  events: [
+    { tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: 'Hello' }, { utf8: ' world' }] },
+    { tStartMs: 1200, dDurationMs: 5000, segs: [{ utf8: 'Hello world' }] },
+    { tStartMs: 2500, dDurationMs: 900, segs: [{ utf8: 'Second\nline' }] },
+    { tStartMs: 4000, segs: [{ utf8: 'No duration' }] },
+    { tStartMs: 5000, dDurationMs: 100, segs: [{ utf8: '   ' }] },
+    { tStartMs: 5200, dDurationMs: 800, segs: [{ utf8: 'Last' }] }
+  ]
+};
+const cues = L.parseJson3(json3);
+assert.equal(cues.length, 5);
+assert.equal(cues[0].text, 'Hello world');
+assert.equal(cues[0].end, 1000);
+assert.equal(cues[1].text, 'Hello world');
+assert.equal(cues[1].end, 2500, 'overlap should clamp to next start');
+assert.equal(cues[2].text, 'Second line');
+assert.equal(cues[3].start, 4000);
+assert.equal(cues[3].end, 5200, 'missing duration ends at next start');
+assert.equal(cues[4].text, 'Last');
+assert.equal(cues[4].end, 6000);
+
+// consecutive rolling duplicate is dropped
+const dedup = L.parseJson3({
+  events: [
+    { tStartMs: 1000, dDurationMs: 500, segs: [{ utf8: 'same' }] },
+    { tStartMs: 1050, dDurationMs: 500, segs: [{ utf8: 'same' }] },
+    { tStartMs: 2000, dDurationMs: 500, segs: [{ utf8: 'next' }] }
+  ]
+});
+assert.equal(dedup.length, 2);
+assert.equal(dedup[0].text, 'same');
+
+// --- XML fallback -----------------------------------------------------------
+const xml = '<transcript><text start="1.5" dur="2.0">Hello &amp; welcome<br/>to the show</text><text start="4" dur="1.2">Bye &lt;3</text></transcript>';
+const xcues = L.parseTimedTextXml(xml);
+assert.equal(xcues.length, 2);
+assert.equal(xcues[0].start, 1500);
+assert.equal(xcues[0].end, 3500);
+assert.equal(xcues[0].text, 'Hello & welcome to the show');
+assert.equal(xcues[1].text, 'Bye <3');
+
+// parseTimedText auto-detects both formats
+assert.equal(L.parseTimedText(JSON.stringify(json3)).length, 5);
+assert.equal(L.parseTimedText(xml).length, 2);
+assert.deepEqual(L.parseTimedText('not subtitles'), []);
+
+// --- pickTrack --------------------------------------------------------------
+const tracks = [
+  { baseUrl: 'u-en', languageCode: 'en', kind: '', vssId: '.en' },
+  { baseUrl: 'u-en-asr', languageCode: 'en', kind: 'asr', vssId: 'a.en' },
+  { baseUrl: 'u-ko', languageCode: 'ko', kind: '', vssId: '.ko' },
+  { baseUrl: 'u-ja-asr', languageCode: 'ja', kind: 'asr', vssId: 'a.ja' }
+];
+assert.equal(L.pickTrack(tracks, 'auto', 'en').baseUrl, 'u-en', 'manual track of default audio language');
+assert.equal(L.pickTrack(tracks, 'auto', 'ja').baseUrl, 'u-ja-asr', 'falls back to ASR in that language');
+assert.equal(L.pickTrack(tracks, 'auto', 'de').baseUrl, 'u-en', 'manual track preferred over ASR when unknown');
+assert.equal(L.pickTrack(tracks, 'ko', '').baseUrl, 'u-ko');
+assert.equal(L.pickTrack(tracks, 'ja', '').baseUrl, 'u-ja-asr');
+assert.equal(L.pickTrack(tracks, 'fr', ''), null);
+assert.equal(L.pickTrack([], 'auto', 'en'), null);
+// auto source with no defaultAudioLanguage / no ASR track: don't trust the
+// locale-dependent captionTracks order; use the title's script to find the original language.
+const autoTracks = [
+  ['ms', '.ms'], ['es', '.es'], ['en', '.en'], ['id', '.id'], ['ja', '.ja'],
+  ['zh-Hans', '.zh-Hans'], ['zh-Hant', '.zh-Hant'], ['th', '.th'], ['fr', '.fr'], ['ko', '.ko']
+].map(([languageCode, vssId]) => ({ languageCode, vssId, kind: '', baseUrl: 'u-' + languageCode }));
+assert.equal(L.pickTrack(autoTracks, 'auto', '', '礦山苦役，卻意外獲得混沌至寶，從此逆天改命！').languageCode, 'zh-Hant');
+assert.equal(L.pickTrack(autoTracks, 'auto', '', '矿山苦役，却意外获得混沌至宝，从此逆天改命！').languageCode, 'zh-Hans');
+assert.equal(L.pickTrack(autoTracks, 'auto', '', '한국 드라마 예고편').languageCode, 'ko');
+assert.equal(L.pickTrack(autoTracks, 'auto', '', '日本語のニュース').languageCode, 'ja');
+assert.equal(L.pickTrack(autoTracks, 'auto', 'en', '礦山苦役').languageCode, 'en', 'defaultAudioLanguage wins when present');
+assert.equal(L.pickTrack(autoTracks, 'auto', '', 'El mejor video para todos').languageCode, 'es');
+assert.equal(L.pickTrack(autoTracks, 'auto', '', '').languageCode, 'ms');
+assert.deepEqual(L.detectTextLanguageCandidates(''), []);
+assert.deepEqual(L.detectTextLanguageCandidates('Hello world'), ['en']);
+
+// --- chunkCues --------------------------------------------------------------
+const many = Array.from({ length: 35 }, (_, i) => ({ start: i * 1000, end: i * 1000 + 900, text: `line ${i}` }));
+const chunks = L.chunkCues(many, 14, 1000);
+assert.equal(chunks.flat().length, 35);
+assert.deepEqual(chunks.flat(), Array.from({ length: 35 }, (_, i) => i));
+assert.ok(chunks.every((c) => c.length > 0 && c.length <= 14));
+const smallCharChunks = L.chunkCues(
+  Array.from({ length: 6 }, (_, i) => ({ text: 'x'.repeat(200) })),
+  99,
+  500
+);
+assert.ok(smallCharChunks.length >= 3, 'char limit forces smaller chunks');
+
+// --- buildMessages ----------------------------------------------------------
+const msgs = L.buildMessages([{ i: 0, text: 'Hello' }, { i: 1, text: 'World' }], '한국어', '영어');
+assert.equal(msgs.length, 2);
+assert.equal(msgs[0].role, 'system');
+assert.match(msgs[0].content, /한국어/);
+assert.match(msgs[0].content, /JSON array/);
+assert.ok(!/Style requirement/.test(msgs[0].content), 'default call has no style rule');
+const cuteMsgs = L.buildMessages([{ i: 0, text: 'Hello' }], '한국어', '영어', L.stylePrompt('cute'));
+assert.match(cuteMsgs[0].content, /Style requirement/);
+assert.match(cuteMsgs[0].content, /Cute, playful/);
+const ssangMsgs = L.buildMessages([{ i: 0, text: 'Hello' }], '한국어', '영어', L.stylePrompt('ssangnamja'));
+assert.match(ssangMsgs[0].content, /상남자|쌍남자/);
+const customStyle = L.stylePrompt('custom', '90년대 예능 자막처럼 재치있게');
+assert.match(customStyle, /90년대 예능 자막처럼 재치있게/);
+assert.equal(L.stylePrompt('custom', '   '), '');
+assert.equal(L.stylePrompt('unknown', 'x'), '');
+// user-language detection (use the real mixed-case target codes, incl. zh-Hant)
+const targetCodes = ['ko', 'en', 'ja', 'zh', 'zh-Hant', 'es', 'fr'];
+assert.equal(L.pickTargetLangForLocale('ko-KR', targetCodes), 'ko');
+assert.equal(L.pickTargetLangForLocale('en-US', targetCodes), 'en');
+assert.equal(L.pickTargetLangForLocale('zh-TW', targetCodes), 'zh-Hant');
+assert.equal(L.pickTargetLangForLocale('zh-HK', targetCodes), 'zh-Hant');
+assert.equal(L.pickTargetLangForLocale('zh-MO', targetCodes), 'zh-Hant');
+assert.equal(L.pickTargetLangForLocale('zh-Hant', targetCodes), 'zh-Hant');
+assert.equal(L.pickTargetLangForLocale('zh-CN', targetCodes), 'zh');
+assert.equal(L.pickTargetLangForLocale('fr-CA', targetCodes), 'fr');
+assert.equal(L.pickTargetLangForLocale('de-DE', targetCodes), 'en');
+assert.equal(L.pickTargetLangForLocale('', targetCodes), 'en');
+assert.equal(L.pickTargetLangForLocale('zh-TW', ['ko', 'zh-Hant']), 'zh-Hant');
+assert.equal(L.pickTargetLangForLocale('zh-TW', ['ko', 'zh-hant']), 'zh-hant', 'legacy lowercase list still matches');
+// same-language check incl. Chinese script variants
+assert.equal(L.sameLanguage('en-US', 'en'), true);
+assert.equal(L.sameLanguage('ko-KR', 'ko'), true);
+assert.equal(L.sameLanguage('en', 'ko'), false);
+assert.equal(L.sameLanguage('zh-TW', 'zh-Hant'), true);
+assert.equal(L.sameLanguage('zh-HK', 'zh-Hant'), true);
+assert.equal(L.sameLanguage('zh-Hant', 'zh-Hant'), true);
+assert.equal(L.sameLanguage('zh-Hant', 'zh'), false);
+assert.equal(L.sameLanguage('zh-CN', 'zh-Hant'), false);
+assert.equal(L.sameLanguage('zh-Hans', 'zh'), true);
+assert.equal(L.sameLanguage('zh-CN', 'zh'), true);
+assert.equal(L.sameLanguage('zh', 'zh-Hant'), false);
+// YouTube transcript hl mapping (including composite Chinese tags)
+assert.equal(L.pickTranscriptUiLang('zh-Hant-TW'), 'zh-TW');
+assert.equal(L.pickTranscriptUiLang('zh-Hant'), 'zh-TW');
+assert.equal(L.pickTranscriptUiLang('zh-Hans-CN'), 'zh-CN');
+assert.equal(L.pickTranscriptUiLang('zh'), 'zh-CN');
+assert.equal(L.pickTranscriptUiLang('ko-KR'), 'ko');
+assert.equal(L.pickTranscriptUiLang(''), 'en');
+const parsedUser = JSON.parse(msgs[1].content);
+assert.deepEqual(parsedUser, [{ i: 0, t: 'Hello' }, { i: 1, t: 'World' }]);
+
+// --- parseLLMResponse -------------------------------------------------------
+const okPlain = L.parseLLMResponse('[{"i":0,"t":"안녕"},{"i":1,"t":"세계"}]', [0, 1]);
+assert.equal(okPlain.ok, true);
+assert.deepEqual(okPlain.map, { 0: '안녕', 1: '세계' });
+
+const okFence = L.parseLLMResponse('```json\n[{"i":2,"t":"둘"}]\n```', [2]);
+assert.equal(okFence.ok, true);
+assert.equal(okFence.map[2], '둘');
+
+const okProse = L.parseLLMResponse('Here you go:\n[{"i":0,"t":"하나"}]\nDone.', [0]);
+assert.equal(okProse.ok, true);
+assert.equal(okProse.map[0], '하나');
+
+const okWrapper = L.parseLLMResponse('{"translations":[{"i":0,"t":"일"}]}', [0]);
+assert.equal(okWrapper.ok, true);
+assert.equal(okWrapper.map[0], '일');
+
+const okTextKey = L.parseLLMResponse('[{"i":0,"text":"일"},{"i":1,"t":"이"}]', [0, 1]);
+assert.equal(okTextKey.ok, true);
+assert.equal(okTextKey.map[0], '일');
+
+const missing = L.parseLLMResponse('[{"i":0,"t":"일"}]', [0, 1]);
+assert.equal(missing.ok, false);
+assert.match(missing.error, /빠진 줄/);
+
+const bad = L.parseLLMResponse('no json at all', [0]);
+assert.equal(bad.ok, false);
+assert.match(bad.error, /JSON/);
+
+const empty = L.parseLLMResponse('', [0]);
+assert.equal(empty.ok, false);
+
+// --- transcript panel helpers (2026 path) ----------------------------------
+assert.equal(L.encodeTranscriptParams('iG9CE55wbtY'), 'qgkPCgtpRzlDRTU1d2J0WRgB');
+assert.equal(L.inferSourceLanguage([{ languageCode: 'de', kind: '' }, { languageCode: 'en', kind: 'asr' }], ''), 'en');
+assert.equal(L.inferSourceLanguage([{ languageCode: 'de', kind: '' }], 'ja'), 'ja');
+assert.equal(L.inferSourceLanguage([{ languageCode: 'de', kind: '' }], ''), '');
+
+const panel = {
+  content: {
+    engagementPanelSectionListRenderer: {
+      content: {
+        sectionListRenderer: {
+          contents: [
+            {
+              itemSectionRenderer: {
+                contents: [
+                  {
+                    macroMarkersPanelItemViewModel: {
+                      item: {
+                        timelineItemViewModel: {
+                          timestamp: '0:27',
+                          contentItems: [
+                            { transcriptSegmentViewModel: { simpleText: 'Good morning.' } }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    macroMarkersPanelItemViewModel: {
+                      item: {
+                        timelineItemViewModel: {
+                          timestamp: '0:35',
+                          contentItems: [
+                            { transcriptSegmentViewModel: { simpleText: 'In fact, I am leaving.' } }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              itemSectionRenderer: {
+                contents: [
+                  {
+                    macroMarkersPanelItemViewModel: {
+                      item: {
+                        timelineItemViewModel: {
+                          timestamp: '0:48',
+                          contentItems: [
+                            { transcriptSegmentViewModel: { simpleText: 'One is creativity.' } },
+                            { transcriptSegmentViewModel: { simpleText: 'And range.' } }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  frameworkUpdates: {
+    entityBatchUpdate: {
+      mutations: [
+        {
+          payload: {
+            timedMarkersListSyncEntity: {
+              timedListData: {
+                sections: [
+                  {
+                    timedSyncDataList: [
+                      { videoTimeMs: '0' },
+                      { videoTimeMs: '27103', endTimeMs: '35729' },
+                      { videoTimeMs: '35753', endTimeMs: '37245' }
+                    ]
+                  },
+                  {
+                    timedSyncDataList: [
+                      { videoTimeMs: '42000' },
+                      { videoTimeMs: '48997', endTimeMs: '60555' }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+};
+const pcues = L.parseTranscriptPanel(panel);
+assert.equal(pcues.length, 3);
+assert.deepEqual(
+  pcues.map((c) => [c.start, c.end, c.text]),
+  [
+    [27103, 35729, 'Good morning.'],
+    [35753, 37245, 'In fact, I am leaving.'],
+    [48997, 60555, 'One is creativity. And range.']
+  ]
+);
+assert.deepEqual(L.parseTranscriptPanel({}), []);
+assert.deepEqual(L.parseTranscriptPanel(null), []);
+// Textless placeholder rows still occupy a timedSyncDataList slot; the old
+// parser dropped them before aligning, shifting caption timestamps forward.
+const row = (text) => ({
+  macroMarkersPanelItemViewModel: { item: { timelineItemViewModel: { contentItems: [{ transcriptSegmentViewModel: { simpleText: text } }] } } }
+});
+const textlessPanel = {
+  content: {
+    engagementPanelSectionListRenderer: {
+      content: {
+        sectionListRenderer: {
+          contents: [
+            {
+              itemSectionRenderer: {
+                contents: [row('First line'), row('   '), row('Third line'), row('Fourth line')]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  frameworkUpdates: {
+    entityBatchUpdate: {
+      mutations: [
+        {
+          payload: {
+            timedMarkersListSyncEntity: {
+              timedListData: {
+                sections: [
+                  {
+                    timedSyncDataList: [
+                      { videoTimeMs: '1000', endTimeMs: '2000' },
+                      { videoTimeMs: '2000', endTimeMs: '3000' },
+                      { videoTimeMs: '3000', endTimeMs: '4500' },
+                      { videoTimeMs: '4500', endTimeMs: '6000' }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+};
+const tcues = L.parseTranscriptPanel(textlessPanel);
+assert.deepEqual(
+  tcues.map((c) => [c.start, c.end, c.text]),
+  [
+    [1000, 2000, 'First line'],
+    [3000, 4500, 'Third line'],
+    [4500, 6000, 'Fourth line']
+  ]
+);
+
+// --- request headers (opencode.ai needs x-opencode-session) -----------------
+const ocHeaders = L.buildRequestHeaders('https://opencode.ai/zen/go/v1/chat/completions', 'oc_sk_test');
+assert.equal(ocHeaders.Authorization, 'Bearer oc_sk_test');
+assert.equal(ocHeaders['Content-Type'], 'application/json');
+assert.ok(ocHeaders['x-opencode-session'], 'opencode host gets a session header');
+assert.ok(ocHeaders['x-opencode-session'].startsWith('ses_'));
+const ocHeaders2 = L.buildRequestHeaders('https://opencode.ai/zen/go/v1/chat/completions', 'k', 'ses_fixed');
+assert.equal(ocHeaders2['x-opencode-session'], 'ses_fixed');
+const oaHeaders = L.buildRequestHeaders('https://api.openai.com/v1/chat/completions', 'sk-test');
+assert.equal(oaHeaders['x-opencode-session'], undefined);
+assert.equal(L.isOpencodeEndpoint('https://opencode.ai/zen/go/v1/chat/completions'), true);
+assert.equal(L.isOpencodeEndpoint('https://opencode.ai.evil.example/v1'), false);
+assert.equal(L.isOpencodeEndpoint('not a url'), false);
+
+// --- playback-position-first chunk plan -------------------------------------
+const planCues = Array.from({ length: 10 }, (_, i) => ({ text: `line ${i}` }));
+const planMid = L.buildChunkPlan(planCues, 5, 48, 4200);
+// first chunk: small and starting at the playback position, forward only
+assert.deepEqual(planMid[0], [5, 6, 7, 8]);
+assert.deepEqual(planMid.flat().sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+// near the end: first chunk doesn't wrap backwards, earlier lines come after
+const planEnd = L.buildChunkPlan(planCues, 9, 48, 4200);
+assert.deepEqual(planEnd[0], [9]);
+assert.deepEqual(planEnd[1], [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+// start at 0 keeps order and puts a fast first chunk first
+const planZero = L.buildChunkPlan(planCues, 0, 48, 4200);
+assert.deepEqual(planZero[0], [0, 1, 2, 3]);
+assert.deepEqual(planZero.flat(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+assert.deepEqual(L.buildChunkPlan([], 0, 48, 4200), []);
+// long lines don't split the first cue; first chunk stays within char budget when possible
+const longCues = Array.from({ length: 6 }, (_, i) => ({ text: 'x'.repeat(400) + i }));
+const planLong = L.buildChunkPlan(longCues, 2, 48, 4200);
+assert.deepEqual(planLong[0], [2]);
+
+// --- refineCuesForSync (fine-grained timing from coarse transcript rows) -----
+const tedRow = [
+  {
+    start: 27103,
+    end: 35729,
+    text: "Good morning. How are you? (Audience) Good. It's been great, hasn't it? I've been blown away by the whole thing."
+  }
+];
+const refined = L.refineCuesForSync(tedRow);
+assert.ok(refined.length >= 4, 'multi-sentence row is split');
+assert.equal(refined[0].start, 27103);
+assert.equal(refined[refined.length - 1].end, 35729);
+assert.equal(refined[0].text, 'Good morning.');
+for (let i = 1; i < refined.length; i++) {
+  assert.equal(refined[i].start, refined[i - 1].end, 'split cues are contiguous');
+  assert.ok(refined[i].end > refined[i].start);
+}
+assert.equal(refined.map((c) => c.text).join(' ').replace(/\s+/g, ' '), tedRow[0].text);
+assert.deepEqual(L.splitSentenceText('Dr. Smith went home. He slept.'), ['Dr. Smith went home.', 'He slept.']);
+assert.deepEqual(L.splitSentenceText('안녕하세요. 오늘은 좋은 날이에요! 진짜요?'), [
+  '안녕하세요.',
+  '오늘은 좋은 날이에요!',
+  '진짜요?'
+]);
+const longSentence =
+  "One is the extraordinary evidence of human creativity in all of the presentations that we've had and in all of the people here.";
+const refinedLong = L.refineCuesForSync([{ start: 0, end: 11558, text: longSentence }]);
+assert.ok(refinedLong.length >= 2, 'over-long single sentence is split');
+assert.equal(refinedLong[0].start, 0);
+assert.equal(refinedLong[refinedLong.length - 1].end, 11558);
+for (let i = 1; i < refinedLong.length; i++) assert.equal(refinedLong[i].start, refinedLong[i - 1].end);
+for (const c of refinedLong) {
+  assert.ok(c.end - c.start >= 800, 'no tiny fragments');
+  assert.ok(c.end - c.start <= 6500, 'long sentence pieces stay near caption length');
+}
+assert.equal(refinedLong.map((c) => c.text).join(' ').replace(/\s+/g, ' '), longSentence);
+const shortCue = [{ start: 0, end: 2500, text: 'One short line.' }];
+assert.deepEqual(L.refineCuesForSync(shortCue), shortCue);
+assert.deepEqual(L.refineCuesForSync([]), []);
+
+// --- manifest sanity --------------------------------------------------------
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+assert.equal(manifest.manifest_version, 3);
+assert.equal(manifest.background.service_worker, 'background.js');
+assert.ok(manifest.content_scripts[0].world === 'MAIN', 'page-world runs in MAIN world');
+assert.ok(manifest.content_scripts[1].js.includes('lib.js'));
+assert.ok(fs.existsSync(path.join(root, 'background.js')));
+assert.ok(fs.existsSync(path.join(root, 'content.js')));
+assert.ok(fs.existsSync(path.join(root, 'page-world.js')));
+for (const size of ['16', '32', '48', '128']) {
+  assert.ok(fs.existsSync(path.join(root, 'icons', `icon${size}.png`)));
+}
+
+console.log('ALL LIB TESTS PASSED');
