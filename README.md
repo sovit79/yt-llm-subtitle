@@ -7,6 +7,7 @@
 - **무료 · 오픈소스(MIT)** — 유료 플랜·개발자 서버·계정 가입 없음
 - **내 키는 내 브라우저에만** — API 키와 번역 캐시는 `chrome.storage.local`에만 저장
 - **Chrome 웹 스토어 심사 중** — 심사 전까지는 아래 GitHub Releases ZIP으로 설치
+- **소개 글**: [유튜브 자막 번역, 내 LLM으로 바꾸는 크롬 확장 만들어봤다 (티스토리)](https://sovit79.tistory.com/245)
 
 ## 스크린샷
 
