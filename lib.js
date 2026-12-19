@@ -367,7 +367,7 @@
     const tg = String(target || '').trim().toLowerCase();
     if (!tc || !tg) return false;
     if (tc === tg) return true;
-    if (tc.startsWith('zh') || tg.startsWith('zh')) {
+    if (tc.startsWith('zh') && tg.startsWith('zh')) {
       const trackTrad = /hant|tw|hk|mo/.test(tc);
       const targetTrad = /hant|tw|hk|mo/.test(tg);
       return trackTrad === targetTrad;

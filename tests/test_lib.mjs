@@ -173,6 +173,13 @@ assert.equal(L.sameLanguage('zh-CN', 'zh-Hant'), false);
 assert.equal(L.sameLanguage('zh-Hans', 'zh'), true);
 assert.equal(L.sameLanguage('zh-CN', 'zh'), true);
 assert.equal(L.sameLanguage('zh', 'zh-Hant'), false);
+// regression: a Chinese track is NOT the same language as a non-Chinese target
+for (const zh of ['zh', 'zh-Hans', 'zh-CN', 'zh-Hant', 'zh-TW', 'zh-HK']) {
+  for (const tg of ['ko', 'en', 'ja', 'es']) {
+    assert.equal(L.sameLanguage(zh, tg), false, `${zh} vs ${tg} must not be same language`);
+    assert.equal(L.sameLanguage(tg, zh), false, `${tg} vs ${zh} must not be same language`);
+  }
+}
 // YouTube transcript hl mapping (including composite Chinese tags)
 assert.equal(L.pickTranscriptUiLang('zh-Hant-TW'), 'zh-TW');
 assert.equal(L.pickTranscriptUiLang('zh-Hant'), 'zh-TW');
