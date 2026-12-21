@@ -1360,7 +1360,7 @@
         </section>
         <div class="donate" aria-label="크레딧 충전">
           <div class="donate-title">⚡ 내 API 키 없이 쓰기 — 크레딧 충전</div>
-          <p class="donate-desc">크레딧을 충전하면 이 확장에서 바로 번역됩니다. LLM 선택에서 <b>AI 자막 크레딧 서버</b>를 고르고 라이선스 키를 붙여넣으세요.<br>비용 감각: 1분 ≈ 5크레딧 · 1시간 ≈ 300크레딧 · ₩1,000 ≈ 약 4시간 분량 (실측 19분 강연 = 88크레딧)</p>
+          <p class="donate-desc">크레딧을 충전하면 이 확장에서 바로 번역됩니다. LLM 선택에서 <b>AI 자막 크레딧 서버</b>를 고르고 라이선스 키를 붙여넣으세요.<br>비용 감각: 1시간 ≈ 11크레딧 · ₩1,000 ≈ 약 90시간 · ₩3,000(3,200크레딧) ≈ 약 300시간(한 달 분량)</p>
           <div class="sol-row">
             <a id="buyLink" href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy" target="_blank" rel="noopener" style="color:#ffd493;font-weight:700;font-size:12.5px;text-decoration:none;">크레딧 충전 페이지 열기 →</a>
           </div>
