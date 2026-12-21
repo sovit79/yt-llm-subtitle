@@ -4,6 +4,11 @@
 
 ## 기능
 
+- **크레딧 충전으로 API 키 없이 쓰기 (v1.9.0)**: 내 LLM 키가 없어도 **PayApp(원화)** 또는 **PayPal(USD)** 로 크레딧을 충전해 번역할 수 있습니다.
+  - 패널 아래 “⚡ 내 API 키 없이 쓰기 — 크레딧 충전” 카드의 링크 → `https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy`
+  - 충전 페이지에서 결제가 확인되면 `ytk_…` 라이선스 키가 발급됩니다. 패널의 **LLM 선택**에서 **AI 자막 크레딧 서버 (라이선스 키)** 를 고르고 API 키 칸에 이 키를 붙여넣으면 됩니다.
+  - 크레딧은 실제 사용한 토큰 기준 1,000토큰당 약 5크레딧(1크레딧 ≈ 1원) 차감되고, 부족하면 HTTP 402와 충전 안내가 표시됩니다. 잔액은 충전 페이지에서 키로 확인합니다.
+  - 서버(Cloudflare Worker `yt-llm-subtitle-proxy`)는 라이선스 키를 해시로만 저장하고, 상위 LLM 키는 Worker 시크릿에만 둡니다.
 - **내 LLM 연결**: API 주소(Base URL), 모델 이름, API 키를 직접 입력
   - 예: `https://api.openai.com/v1`, `http://127.0.0.1:8788/v1`
   - `.../v1`에서 끝나면 `/chat/completions`를 자동으로 붙입니다. 경로가 있는 주소(`.../v1beta/openai`, `.../api/paas/v4`, `.../api/gateway`)는 그 경로 뒤에 `/chat/completions`만 붙이고, 도메인만 넣으면 `/v1/chat/completions`를 붙입니다. 전체 경로를 넣어도 됩니다.

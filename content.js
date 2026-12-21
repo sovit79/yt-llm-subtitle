@@ -1002,7 +1002,11 @@
         return;
       }
       let errMsg = failed;
-      if (/HTTP 402|Insufficient Balance|insufficient_balance/i.test(errMsg)) {
+      if (/크레딧이 부족|insufficient_credits/i.test(errMsg)) {
+        errMsg = errMsg.replace(/^LLM 요청 실패 \(HTTP 402\):\s*/, '') + ' — 확장 패널의 "크레딧 충전"에서 충전한 뒤 다시 시도하세요.';
+      } else if (/라이선스 키/i.test(errMsg) && /HTTP 401/.test(errMsg)) {
+        errMsg = '라이선스 키가 올바르지 않거나 비활성 상태입니다. 패널에서 충전한 키를 다시 확인하세요.';
+      } else if (/HTTP 402|Insufficient Balance|insufficient_balance/i.test(errMsg)) {
         errMsg = 'API 잔액/크레딧 부족 (HTTP 402) — 이 API 키로는 번역할 수 없습니다. 충전했거나 OpenCode Go 같은 구독 키를 선택하세요.';
       }
       await partialSaveChain.catch(() => {});
@@ -1354,6 +1358,14 @@
           <label class="check"><input id="enabled" type="checkbox"> 자막 표시 (끄면 번역 자막을 영상에서 숨김)</label>
           <label class="check"><input id="autoRun" type="checkbox"> 영상 열면 자동으로 번역</label>
         </section>
+        <div class="donate" aria-label="크레딧 충전">
+          <div class="donate-title">⚡ 내 API 키 없이 쓰기 — 크레딧 충전</div>
+          <p class="donate-desc">크레딧을 충전하면 이 확장에서 바로 번역됩니다. LLM 선택에서 <b>AI 자막 크레딧 서버</b>를 고르고 라이선스 키를 붙여넣으세요.</p>
+          <div class="sol-row">
+            <a id="buyLink" href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy" target="_blank" rel="noopener" style="color:#ffd493;font-weight:700;font-size:12.5px;text-decoration:none;">크레딧 충전 페이지 열기 →</a>
+          </div>
+          <p class="donate-note">PayApp(원화) · PayPal(USD) · 결제 확인 후 라이선스 키(ytk_…)가 발급됩니다.</p>
+        </div>
         <div class="donate" aria-label="후원과 문의">
           <div class="donate-title">☕ 무료로 쓰고 계시다면 후원해 주세요</div>
           <p class="donate-desc">이 확장은 무료입니다. 후원해 주시면 큰 힘이 됩니다.<br>문의·수정 요청은 <a href="mailto:sovit79@gmail.com">sovit79@gmail.com</a>으로 보내주시면 반영해 드리겠습니다.</p>

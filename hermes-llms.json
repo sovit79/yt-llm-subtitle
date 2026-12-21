@@ -3,6 +3,17 @@
   "source": "Hermes LLM setup provider registry (keys are NOT included)",
   "providers": [
     {
+      "id": "ytllm-credits",
+      "label": "AI 자막 크레딧 서버 (라이선스 키)",
+      "baseUrl": "https://yt-llm-subtitle-proxy.sovit79.workers.dev/v1",
+      "defaultModel": "deepseek-v4.1-flash",
+      "models": [
+        "deepseek-v4.1-flash"
+      ],
+      "keyEnv": "",
+      "keyHint": "라이선스 키(ytk_…) — 크레딧 충전: https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy"
+    },
+    {
       "id": "opencode-zen",
       "label": "OpenCode Zen",
       "baseUrl": "https://opencode.ai/zen/v1",

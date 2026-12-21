@@ -198,6 +198,18 @@ def main():
         })
         print(f"extra {slug} | {base} | {len(models)} models")
 
+    # Built-in paid credit server (licence key). Not part of Hermes' LLM setup —
+    # added here so regenerating the catalog never drops it.
+    providers.insert(0, {
+        "id": "ytllm-credits",
+        "label": "AI 자막 크레딧 서버 (라이선스 키)",
+        "baseUrl": "https://yt-llm-subtitle-proxy.sovit79.workers.dev/v1",
+        "defaultModel": "deepseek-v4.1-flash",
+        "models": ["deepseek-v4.1-flash"],
+        "keyEnv": "",
+        "keyHint": "라이선스 키(ytk_…) — 크레딧 충전: https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy",
+    })
+
     catalog = {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "source": "Hermes LLM setup provider registry (keys are NOT included)",
