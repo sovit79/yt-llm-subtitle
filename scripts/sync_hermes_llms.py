@@ -205,9 +205,20 @@ def main():
         "label": "AI 자막 크레딧 서버 (라이선스 키)",
         "baseUrl": "https://yt-llm-subtitle-proxy.sovit79.workers.dev/v1",
         "defaultModel": "deepseek-v4.1-flash",
-        "models": ["deepseek-v4.1-flash"],
+        "models": ["deepseek-v4.1-flash", "deepseek-v4.1-flash-fast", "deepseek-v4-pro", "glm-5.3-flash", "glm-5.3", "gpt-5.6-luna", "gpt-6-luna", "gemini-4-argon", "claude-haiku-5-5", "kimi-k3", "minimax-m3", "qwen3.8-flash", "qwen3.8-max", "grok-4.7", "hy4-flash", "step-5", "longcat-2.5"],
         "keyEnv": "",
         "keyHint": "라이선스 키(ytk_…) — 크레딧 충전: https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy",
+    })
+
+    # Extra OpenAI-compatible endpoint (user-provided API key) — kept on regeneration.
+    providers.insert(1, {
+        "id": "compute-cheap",
+        "label": "Compute Cheap",
+        "baseUrl": "https://inference.compute.cheap/v1",
+        "defaultModel": "deepseek-v4.1-flash-1214-uncensored",
+        "models": ["deepseek-v4.1-flash-1214-uncensored"],
+        "keyEnv": "COMPUTE_CHEAP_API_KEY",
+        "keyHint": "",
     })
 
     catalog = {
