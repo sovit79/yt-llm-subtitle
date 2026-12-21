@@ -30,9 +30,10 @@
       }
     }
     const old = btn.textContent;
-    btn.textContent = ok ? '복사됨!' : '길게 눌러 복사';
+    const tr = (globalThis.YTSubI18n && globalThis.YTSubI18n.t) ? globalThis.YTSubI18n.t : (x) => x;
+    btn.textContent = ok ? tr('복사됨!') : tr('길게 눌러 복사');
     setTimeout(function () {
-      btn.textContent = old || '복사';
+      btn.textContent = old || tr('복사');
     }, 1600);
   });
 })();
