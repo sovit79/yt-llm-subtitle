@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube'i subtiitrid · Teie enda LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Tõlkige YouTube'i subtiitreid oma LLM-iga (OpenAI-ga ühilduv). Kuva originaal/tõlge, reguleeri suurust, asukohta, tausta ja…"
+ },
+ "actionTitle": {
+  "message": "AI subtiitrite seaded (klõpsake YouTube'il)"
+ }
+}

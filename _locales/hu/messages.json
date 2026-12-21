@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube-feliratok · Saját LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Fordítsd le a YouTube-feliratokat saját LLM-eddel (OpenAI-kompatibilis). Eredeti/fordítás megjelenítése, méret, pozíció, háttér…"
+ },
+ "actionTitle": {
+  "message": "AI feliratbeállítások (kattints a YouTube-ra)"
+ }
+}

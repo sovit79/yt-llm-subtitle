@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "Subtitle YouTube · LLM Anda Sendiri"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Terjemahkan subtitle YouTube dengan LLM Anda sendiri (kompatibel dengan OpenAI). Tampilkan asli/terjemahan, sesuaikan ukuran…"
+ },
+ "actionTitle": {
+  "message": "Pengaturan subtitle AI (klik di YouTube)"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "Napisy na YouTube · Twój własny LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Przetłumacz napisy YouTube za pomocą własnego LLM (kompatybilnego z OpenAI). Pokaż oryginał/tłumaczenie, dostosuj rozmiar…"
+ },
+ "actionTitle": {
+  "message": "Ustawienia napisów AI (kliknij na YouTube)"
+ }
+}

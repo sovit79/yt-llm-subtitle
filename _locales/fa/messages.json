@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "زیرنویس یوتیوب · Your Own LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "زیرنویس‌های YouTube را با LLM خود (سازگار با OpenAI) ترجمه کنید. نمایش اصلی/ترجمه، تنظیم اندازه، موقعیت، پس‌زمینه و همگام‌سازی."
+ },
+ "actionTitle": {
+  "message": "تنظیمات زیرنویس هوش مصنوعی (روی YouTube کلیک کنید)"
+ }
+}

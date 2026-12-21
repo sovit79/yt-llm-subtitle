@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube Altyazıları · Kendi Yüksek Lisansınız"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "YouTube altyazılarını kendi Yüksek Lisans Programınızla (OpenAI uyumlu) çevirin. Orijinali/çeviriyi gösterin, boyutu, konumu…"
+ },
+ "actionTitle": {
+  "message": "AI altyazı ayarları (YouTube'a tıklayın)"
+ }
+}

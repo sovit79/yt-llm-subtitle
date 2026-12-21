@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "คำบรรยาย YouTube · LLM ของคุณเอง"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "แปลคำบรรยาย YouTube ด้วย LLM ของคุณเอง (รองรับ OpenAI) แสดงต้นฉบับ/คำแปล ปรับขนาด ตำแหน่ง พื้นหลัง และการซิงค์"
+ },
+ "actionTitle": {
+  "message": "การตั้งค่าคำบรรยาย AI (คลิกที่ YouTube)"
+ }
+}

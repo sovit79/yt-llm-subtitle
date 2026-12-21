@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "Субтитри YouTube · Ваш власний LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Перекладайте субтитри YouTube за допомогою власного LLM (сумісного з OpenAI). Показати оригінал/переклад, налаштувати розмір…"
+ },
+ "actionTitle": {
+  "message": "Налаштування субтитрів AI (натисніть на YouTube)"
+ }
+}

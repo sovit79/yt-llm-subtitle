@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "כתוביות YouTube · LLM משלך"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "תרגם כתוביות של YouTube עם LLM משלך (תואם OpenAI). הצג מקור/תרגום, התאם גודל, מיקום, רקע וסנכרון."
+ },
+ "actionTitle": {
+  "message": "הגדרות כתוביות בינה מלאכותית (לחץ על YouTube)"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "„YouTube“ subtitrai · Jūsų LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Išverskite „YouTube“ subtitrus naudodami savo LLM (suderinama su „OpenAI“). Rodyti originalą / vertimą, koreguoti dydį, padėtį…"
+ },
+ "actionTitle": {
+  "message": "AI subtitrų nustatymai (spustelėkite „YouTube“)"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "Manukuu ya YouTube · LLM Yako Mwenyewe"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Tafsiri manukuu ya YouTube ukitumia LLM yako (inayotangamana na OpenAI). Onyesha tafsiri asili/tafsiri, rekebisha ukubwa…"
+ },
+ "actionTitle": {
+  "message": "Mipangilio ya manukuu ya AI (bofya kwenye YouTube)"
+ }
+}

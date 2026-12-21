@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "Mga Subtitle sa YouTube · Iyong Sariling LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Isalin ang mga subtitle sa YouTube gamit ang sarili mong LLM (OpenAI-compatible). Ipakita ang orihinal/pagsasalin, ayusin ang…"
+ },
+ "actionTitle": {
+  "message": "Mga setting ng subtitle ng AI (mag-click sa YouTube)"
+ }
+}

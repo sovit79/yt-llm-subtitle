@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube 字幕 · 你自己的法学硕士"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "使用您自己的法学硕士（兼容 OpenAI）翻译 YouTube 字幕。显示原文/翻译，调整大小、位置、背景和同步。"
+ },
+ "actionTitle": {
+  "message": "AI字幕设置（点击YouTube）"
+ }
+}

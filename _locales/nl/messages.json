@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube-ondertitels · Je eigen LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Vertaal YouTube-ondertitels met uw eigen LLM (OpenAI-compatibel). Toon origineel/vertaling, pas grootte, positie, achtergrond en…"
+ },
+ "actionTitle": {
+  "message": "AI ondertitelingsinstellingen (klik op YouTube)"
+ }
+}

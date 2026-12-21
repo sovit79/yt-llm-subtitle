@@ -35,8 +35,98 @@
     ['nl', '네덜란드어'],
     ['pl', '폴란드어'],
     ['sv', '스웨덴어'],
-    ['uk', '우크라이나어']
+    ['uk', '우크라이나어'],
+    ['cs', ''],
+    ['sk', ''],
+    ['hu', ''],
+    ['ro', ''],
+    ['bg', ''],
+    ['hr', ''],
+    ['sr', ''],
+    ['sl', ''],
+    ['el', ''],
+    ['he', ''],
+    ['da', ''],
+    ['fi', ''],
+    ['no', ''],
+    ['lt', ''],
+    ['lv', ''],
+    ['et', ''],
+    ['is', ''],
+    ['ms', ''],
+    ['fil', ''],
+    ['bn', ''],
+    ['ta', ''],
+    ['te', ''],
+    ['ml', ''],
+    ['kn', ''],
+    ['mr', ''],
+    ['gu', ''],
+    ['pa', ''],
+    ['ur', ''],
+    ['fa', ''],
+    ['sw', ''],
+    ['am', ''],
+    ['ka', ''],
+    ['hy', ''],
+    ['az', ''],
+    ['kk', ''],
+    ['uz', ''],
+    ['mn', ''],
+    ['my', ''],
+    ['km', ''],
+    ['lo', ''],
+    ['ne', ''],
+    ['si', ''],
+    ['af', ''],
+    ['zu', ''],
+    ['ca', ''],
+    ['eu', ''],
+    ['gl', ''],
+    ['cy', ''],
+    ['ga', ''],
+    ['mt', ''],
+    ['lb', ''],
+    ['bs', ''],
+    ['mk', ''],
+    ['sq', ''],
+    ['be', ''],
+    ['ky', ''],
+    ['tg', ''],
+    ['ps', ''],
+    ['ha', ''],
+    ['yo', ''],
+    ['ig', ''],
+    ['so', ''],
+    ['mg', ''],
+    ['eo', ''],
+    ['la', ''],
+    ['jv', ''],
+    ['su', ''],
+    ['ceb', ''],
+    ['haw', ''],
+    ['ku', ''],
+    ['sd', ''],
+    ['or', ''],
+    ['as', ''],
+    ['bo', ''],
+    ['dz', ''],
+    ['ti', ''],
+    ['om', ''],
+    ['rw', ''],
+    ['sn', ''],
+    ['ny', ''],
+    ['xh', ''],
+    ['st', ''],
+    ['tn', ''],
+    ['ts', ''],
+    ['ve', ''],
+    ['ss', ''],
   ];
+  // Non-Korean UI: show each language name in the user's own language, not Korean.
+  if (globalThis.YTSubI18n && YTSubI18n.lang !== 'ko') {
+    for (const x of LANGS) { if (x[0] !== 'auto') x[1] = YTSubI18n.displayLangName(x[0]); }
+  }
   const TARGET_LANGS = LANGS.filter((x) => x[0] !== 'auto');
   const TRANSLATION_STYLES = [
     ['default', '기본 (자연스러운 자막)'],
@@ -123,7 +213,9 @@
     sameLang: false,
     loading: false,
     status: '준비 중…',
-    statusKind: 'idle'
+    statusKind: 'idle',
+    creditsLeft: null,
+    estimateOnly: false
   };
   let currentJobId = null;
   let jobSeq = 0;
@@ -202,6 +294,10 @@
   function langLabel(code) {
     const k = String(code || '').toLowerCase();
     if (!k) return '원본';
+    if (globalThis.YTSubI18n && YTSubI18n.lang !== 'ko') {
+      const n = YTSubI18n.displayLangName(k);
+      if (n && n !== k) return n;
+    }
     return LANG_LABELS[k] || LANG_LABELS[k.split('-')[0]] || String(code);
   }
 
@@ -720,6 +816,8 @@
     currentJobId = jobId;
     state.loading = true;
     const isStale = () => currentJobId !== jobId;
+    const estimateOnly = !!state.estimateOnly;
+    state.estimateOnly = false;
 
     setStatus('영상 정보와 자막 트랙을 읽는 중…', 'busy');
     setProgressText('AI 자막 준비 중…');
@@ -790,6 +888,7 @@
           ? cached.translations.map((t) => (typeof t === 'string' ? t : ''))
           : cached.cues.map(() => '');
       lastRenderKey = '';
+      updateCreditInfo();
       setStatus(`캐시에서 불러왔습니다 · 자막 ${state.cues.length}줄`, 'ok');
       finishJob(jobId);
       return;
@@ -811,6 +910,7 @@
     state.translations = new Array(cues.length).fill('');
     lastRenderKey = '';
     applySubtitleStyle();
+    updateCreditInfo();
 
     if (state.sameLang) {
       state.translations = cues.map((c) => c.text);
@@ -844,6 +944,18 @@
       return;
     }
 
+    if (estimateOnly) {
+      const allCues = cues.map((c) => ({ text: c.text }));
+      const estChunks = L.buildChunkPlan(allCues, 0, MAX_CHUNK_CUES, MAX_CHUNK_CHARS).length;
+      updateCreditInfo();
+      setStatus(
+        `원본 자막 ${cues.length}줄 표시 중 · “번역 다시 실행” 시 약 ${estChunks}크레딧 예상 (묶음 ${estChunks}개)`,
+        'idle'
+      );
+      finishJob(jobId);
+      return;
+    }
+
     const jobSettings = {
       apiUrl: settings.apiUrl,
       apiKey: settings.apiKey,
@@ -868,6 +980,7 @@
     if (resumedCount) {
       lastRenderKey = '';
       applySubtitleStyle();
+      updateCreditInfo();
     }
     if (resumedCount >= cues.length) {
       await saveCache(cacheKey, cues, state.translations);
@@ -959,6 +1072,10 @@
             await sleep(900);
             continue;
           }
+          if (typeof resp.creditsLeft === 'number' && Number.isFinite(resp.creditsLeft)) {
+            state.creditsLeft = resp.creditsLeft;
+            updateCreditInfo();
+          }
           const parsed = L.parseLLMResponse(resp.content, expectedLocal);
           if (parsed.ok) {
             translated = {};
@@ -1026,6 +1143,7 @@
     await clearPartial(cacheKey);
     if (isStale()) return finishJob(jobId);
     applySubtitleStyle();
+    updateCreditInfo();
     setStatus(`번역 완료 · 자막 ${cues.length}줄 (${sourceName} → ${targetName})`, 'ok');
     finishJob(jobId);
   }
@@ -1261,7 +1379,7 @@
   `;
 
   function buildPanelHTML() {
-    const targetOptions = [['user', '사용자 언어 자동']].concat(TARGET_LANGS);
+    const targetOptions = [['user', globalThis.YTSubI18n ? YTSubI18n.t('사용자 언어 자동') : '사용자 언어 자동']].concat(TARGET_LANGS);
     const opts = (list, sel) =>
       list
         .map(
@@ -1375,6 +1493,7 @@
           </div>
           <p class="donate-note">SOL · USDC · USDT (SPL 전용) · 다른 네트워크로 보내면 복구되지 않습니다.</p>
         </div>
+        <p class="hint" id="creditInfo" style="display:none"></p>
         <div class="actions">
           <button id="runBtn" class="primary" type="button">번역 다시 실행</button>
           <button id="clearCacheBtn" class="ghost" type="button">캐시 삭제</button>
@@ -1448,6 +1567,11 @@
     rebuildProviderSelect();
     syncPanelFromSettings();
     applySubtitleStyle();
+    try {
+      if (globalThis.YTSubI18n) YTSubI18n.localizeDom(panelShadow);
+    } catch (e) {
+      /* ignore */
+    }
     if (panelOpen) openPanel();
   }
 
@@ -1699,6 +1823,8 @@
     if (fields) applyProviderFields(fields);
     saveSettings();
     syncPanelFromSettings();
+    updateCreditInfo();
+    refreshCreditBalance(true);
     if (state.videoId) {
       setStatus('LLM 선택을 바꿨습니다. 모델·API 키를 확인하고 “번역 다시 실행”을 누르세요.', 'idle');
     }
@@ -1790,6 +1916,10 @@
         settings[key] = String(el.value || '').trim();
         if (settings.providerId) saveActiveProviderState();
         saveSettings();
+        if (key === 'apiKey' || key === 'apiUrl') {
+          updateCreditInfo();
+          refreshCreditBalance(true);
+        }
         if (state.cues.length) {
           setStatus('LLM 설정이 바뀌었습니다. “번역 다시 실행”을 누르면 새 설정으로 번역합니다.', 'idle');
         }
@@ -2023,7 +2153,15 @@
     const text = q('#statusText');
     if (!box || !text) return;
     box.dataset.kind = state.statusKind || 'idle';
-    text.textContent = state.status;
+    text.textContent = trDyn(state.status);
+  }
+
+  function trDyn(s) {
+    try {
+      return globalThis.YTSubI18n ? YTSubI18n.translate(String(s)) : s;
+    } catch (e) {
+      return s;
+    }
   }
 
   function setStatus(text, kind) {
@@ -2041,9 +2179,65 @@
       return;
     }
     progEl.hidden = false;
-    progEl.textContent = String(text);
+    progEl.textContent = trDyn(String(text));
     progEl.classList.toggle('err', !!isError);
     progEl.classList.add('show');
+  }
+
+  function isCreditProxy() {
+    return /yt-llm-subtitle-proxy\.sovit79\.workers\.dev/i.test(String(settings.apiUrl || ''));
+  }
+
+  function updateCreditInfo() {
+    const el = q('#creditInfo');
+    if (!el) return;
+    if (!isCreditProxy()) {
+      el.style.display = 'none';
+      el.textContent = '';
+      return;
+    }
+    const parts = [];
+    const cues = state.cues || [];
+    const tr = state.translations || [];
+    if (cues.length) {
+      const pendingIdx = [];
+      for (let i = 0; i < cues.length; i++) if (!tr[i]) pendingIdx.push(i);
+      if (pendingIdx.length) {
+        const startIdx = getPriorityCueIndex(cues);
+        let startInPending = pendingIdx.findIndex((i) => i >= startIdx);
+        if (startInPending < 0) startInPending = 0;
+        const pendingCues = pendingIdx.map((i) => ({ text: cues[i].text }));
+        const chunkCount = L.buildChunkPlan(pendingCues, startInPending, MAX_CHUNK_CUES, MAX_CHUNK_CHARS).length;
+        parts.push(`예상 비용: 약 ${chunkCount}크레딧 (미번역 ${pendingIdx.length}줄 · ${chunkCount}묶음)`);
+      } else {
+        parts.push('번역 완료 — 추가 크레딧 없음');
+      }
+    }
+    if (state.creditsLeft != null) parts.push(`잔액 ${Number(state.creditsLeft).toLocaleString()}크레딧`);
+    el.textContent = parts.map((x) => trDyn(x)).join(' · ');
+    el.style.display = parts.length ? '' : 'none';
+  }
+
+  let lastBalanceAt = 0;
+  async function refreshCreditBalance(force) {
+    if (!isCreditProxy() || !String(settings.apiKey || '').trim()) return;
+    const now = Date.now();
+    if (!force && now - lastBalanceAt < 5000) return;
+    lastBalanceAt = now;
+    if (!hasExtensionContext()) return;
+    try {
+      const r = await chrome.runtime.sendMessage({
+        type: 'CREDIT_BALANCE',
+        apiUrl: settings.apiUrl,
+        apiKey: settings.apiKey
+      });
+      if (r && r.ok && typeof r.credits === 'number') {
+        state.creditsLeft = r.credits;
+        updateCreditInfo();
+      }
+    } catch (e) {
+      /* ignore */
+    }
   }
 
   function applySubtitleStyle() {
@@ -2116,6 +2310,8 @@
     panelHost.style.display = 'block';
     renderStatus();
     updateTrackHint();
+    updateCreditInfo();
+    refreshCreditBalance(true);
   }
 
   function closePanel() {
@@ -2315,6 +2511,13 @@
       setStatus('자막을 준비하는 중…', 'busy');
       scheduleProcess(400);
     } else {
+      if (isCreditProxy() && hasLLMConfig() && settings.enabled) {
+        // Credit mode: load cues once so the panel can show the estimated cost before the user pays anything.
+        state.estimateOnly = true;
+        setStatus('번역 비용을 계산하는 중…', 'busy');
+        scheduleProcess(400);
+        return;
+      }
       setStatus(
         settings.autoRun
           ? 'LLM 주소·모델·키를 입력하고 “번역 다시 실행”을 누르세요.'

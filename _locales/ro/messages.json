@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "Subtitrări YouTube · propriul tău LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Traduceți subtitrări YouTube cu propriul dvs. LLM (compatibil cu OpenAI). Afișați originalul/traducerea, ajustați dimensiunea…"
+ },
+ "actionTitle": {
+  "message": "Setări de subtitrare AI (dați clic pe YouTube)"
+ }
+}

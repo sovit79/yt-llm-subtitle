@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "내 LLM으로 유튜브 자막 번역",
-  "short_name": "AI 자막 리번역",
-  "version": "1.9.1",
-  "description": "유튜브 원본 자막을 내 OpenAI 호환 LLM으로 번역해 입히는 커스텀 자막 확장. 원본/번역 표시, 글자 크기, 위치, 배경, 싱크 조정 지원.",
+  "name": "__MSG_extName__",
+  "short_name": "__MSG_shortName__",
+  "version": "1.9.2",
+  "description": "__MSG_extDesc__",
   "permissions": [
     "storage",
     "activeTab"
@@ -19,7 +19,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "AI 자막 설정 (유튜브에서 클릭)",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -54,6 +54,8 @@
       ],
       "js": [
         "lib.js",
+        "i18n-data.js",
+        "i18n.js",
         "content.js"
       ],
       "run_at": "document_idle"
@@ -71,5 +73,6 @@
         "https://youtube.com/*"
       ]
     }
-  ]
+  ],
+  "default_locale": "ko"
 }

@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "Sarikata YouTube · LLM Anda Sendiri"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Terjemah sari kata YouTube dengan LLM anda sendiri (serasi OpenAI). Tunjukkan asal/terjemahan, laraskan saiz, kedudukan, latar…"
+ },
+ "actionTitle": {
+  "message": "Tetapan sari kata AI (klik pada YouTube)"
+ }
+}

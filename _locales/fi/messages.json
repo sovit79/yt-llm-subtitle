@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTuben tekstitykset · Oma LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Käännä YouTube-tekstitykset omalla LLM:lläsi (OpenAI-yhteensopiva). Näytä alkuperäinen/käännös, säädä kokoa, sijaintia, taustaa…"
+ },
+ "actionTitle": {
+  "message": "AI tekstitysasetukset (klikkaa YouTubea)"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "내 LLM으로 유튜브 자막 번역"
+ },
+ "shortName": {
+  "message": "AI 자막 리번역"
+ },
+ "extDesc": {
+  "message": "유튜브 원본 자막을 내 OpenAI 호환 LLM으로 번역해 입히는 커스텀 자막 확장. 원본/번역 표시, 글자 크기, 위치, 배경, 싱크 조정 지원."
+ },
+ "actionTitle": {
+  "message": "AI 자막 설정 (유튜브에서 클릭)"
+ }
+}

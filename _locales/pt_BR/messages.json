@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "Legendas do YouTube · Seu próprio LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Traduza legendas do YouTube com seu próprio LLM (compatível com OpenAI). Mostre original/tradução, ajuste tamanho, posição…"
+ },
+ "actionTitle": {
+  "message": "Configurações de legenda AI (clique no YouTube)"
+ }
+}

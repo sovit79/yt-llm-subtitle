@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube வசனங்கள் · உங்கள் சொந்த LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "உங்கள் சொந்த LLM (OpenAI-compatible) மூலம் YouTube வசனங்களை மொழிபெயர்க்கவும். அசல்/மொழிபெயர்ப்பைக் காட்டு, அளவு, நிலை, பின்னணி…"
+ },
+ "actionTitle": {
+  "message": "AI வசன அமைப்புகள் (YouTube ஐ கிளிக் செய்யவும்)"
+ }
+}

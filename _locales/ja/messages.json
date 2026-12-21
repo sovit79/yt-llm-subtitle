@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube 字幕 · 独自の LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "独自の LLM (OpenAI 互換) を使用して YouTube 字幕を翻訳します。オリジナル/翻訳を表示し、サイズ、位置、背景、同期を調整します。"
+ },
+ "actionTitle": {
+  "message": "AI字幕設定（YouTubeをクリック）"
+ }
+}

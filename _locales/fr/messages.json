@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "Sous-titres YouTube · Votre propre LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Traduisez les sous-titres YouTube avec votre propre LLM (compatible OpenAI). Afficher l'original/la traduction, ajuster la…"
+ },
+ "actionTitle": {
+  "message": "Paramètres des sous-titres AI (cliquez sur YouTube)"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube-undertekster · Din egen LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Oversett YouTube-undertekster med din egen LLM (OpenAI-kompatibel). Vis original/oversettelse, juster størrelse, plassering…"
+ },
+ "actionTitle": {
+  "message": "AI undertekstinnstillinger (klikk på YouTube)"
+ }
+}

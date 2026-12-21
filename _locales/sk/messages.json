@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "Titulky YouTube · Vaša vlastná LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Preložte titulky YouTube pomocou vlastného LLM (kompatibilné s OpenAI). Zobraziť originál/preklad, upraviť veľkosť, polohu…"
+ },
+ "actionTitle": {
+  "message": "Nastavenia AI titulkov (kliknite na YouTube)"
+ }
+}

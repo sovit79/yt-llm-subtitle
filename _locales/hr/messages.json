@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube titlovi · Vaš vlastiti LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Prevedite YouTube titlove svojim vlastitim LLM-om (kompatibilan s OpenAI-om). Prikaži izvornik/prijevod, prilagodi veličinu…"
+ },
+ "actionTitle": {
+  "message": "Postavke AI titlova (kliknite na YouTube)"
+ }
+}

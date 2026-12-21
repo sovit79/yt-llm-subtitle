@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube ఉపశీర్షికలు · మీ స్వంత LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "మీ స్వంత LLM (OpenAI-అనుకూలత)తో YouTube ఉపశీర్షికలను అనువదించండి. అసలైన/అనువాదాన్ని చూపండి, పరిమాణం, స్థానం, నేపథ్యం మరియు…"
+ },
+ "actionTitle": {
+  "message": "AI ఉపశీర్షిక సెట్టింగ్‌లు (YouTubeలో క్లిక్ చేయండి)"
+ }
+}

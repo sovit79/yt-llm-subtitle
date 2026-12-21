@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube субтитрлері · Өз LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "YouTube субтитрлерін жеке LLM (OpenAI-үйлесімді) көмегімен аударыңыз. Түпнұсқаны/аударманы көрсетіңіз, өлшемді, орынды, өңді…"
+ },
+ "actionTitle": {
+  "message": "AI субтитр параметрлері (YouTube түймесін басыңыз)"
+ }
+}

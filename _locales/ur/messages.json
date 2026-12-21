@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "YouTube سب ٹائٹلز · آپ کا اپنا LLM"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "یوٹیوب کے سب ٹائٹلز کا اپنے LLM (OpenAI-compatible) کے ساتھ ترجمہ کریں۔ اصل/ترجمہ دکھائیں، سائز، پوزیشن، پس منظر اور مطابقت…"
+ },
+ "actionTitle": {
+  "message": "AI ذیلی عنوان کی ترتیبات (یوٹیوب پر کلک کریں)"
+ }
+}

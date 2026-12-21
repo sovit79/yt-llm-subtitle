@@ -1,0 +1,14 @@
+{
+ "extName": {
+  "message": "Phụ đề YouTube · LLM của riêng bạn"
+ },
+ "shortName": {
+  "message": "AI Subtitles"
+ },
+ "extDesc": {
+  "message": "Dịch phụ đề YouTube bằng LLM của riêng bạn (tương thích với OpenAI). Hiển thị bản gốc/bản dịch, điều chỉnh kích thước, vị trí…"
+ },
+ "actionTitle": {
+  "message": "Cài đặt phụ đề AI (nhấp vào YouTube)"
+ }
+}
