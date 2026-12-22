@@ -206,7 +206,27 @@
     <p style="margin:0">문의 sovit79@gmail.com · 환불은 사용 전 크레딧에 한해 7일 내 전액 ·
       <a href="https://github.com/sovit79/yt-llm-subtitle?utm_source=landing&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=offer_v1" target="_blank" rel="noopener">GitHub</a></p>
     <p class="small" style="margin:8px 0 0">가격·경쟁 대체품 정보는 2026-12-22 기준 공개 자료입니다. 환율 1,333.08원/$.</p>
+    <p class="small" style="margin:6px 0 0">유료 9종 시간당 비용 비교 원문: <a href="https://sovit79.tistory.com/260" target="_blank" rel="noopener">유튜브 자막 번역 확장 가격 비교 (2026)</a></p>
   </footer>
 </div>
+<script>
+/* v3 (2026-12-22): 인바운드 UTM을 CTA 링크로 전달 — threads/x/youtube/tistory 유입 귀속 유지 */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
+  var has = false;
+  for (var k = 0; k < keys.length; k++) { if (q.get(keys[k])) { has = true; } }
+  if (!has) { return; }
+  var links = document.querySelectorAll('a[href*="utm_source=landing"]');
+  for (var i = 0; i < links.length; i++) {
+    var u = new URL(links[i].href);
+    for (var j = 0; j < keys.length; j++) {
+      var v = q.get(keys[j]);
+      if (v) { u.searchParams.set(keys[j], v); }
+    }
+    links[i].href = u.toString();
+  }
+})();
+</script>
 </body>
 </html>
