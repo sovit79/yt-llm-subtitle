@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sovit79.github.io/yt-llm-subtitle/sitemap.xml
