@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yt-llm-subtitle subtitle translation cost calculator — credits and plan price by video length</title>
+<meta name="description" content="Enter a YouTube video length (minutes) and subtitle line count to estimate yt-llm-subtitle credits, the price per plan and the multiple versus competing tools. Public prices measured 2026-12-22. Free with your own LLM key.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b0d12">
+<link rel="canonical" href="https://sovit79.github.io/yt-llm-subtitle/calc/en/">
+<link rel="alternate" hreflang="ko" href="https://sovit79.github.io/yt-llm-subtitle/calc/">
+<link rel="alternate" hreflang="en" href="https://sovit79.github.io/yt-llm-subtitle/calc/en/">
+<link rel="alternate" hreflang="x-default" href="https://sovit79.github.io/yt-llm-subtitle/calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="yt-llm-subtitle subtitle translation cost calculator — credits by video length">
+<meta property="og:description" content="Enter video length (minutes) and subtitle lines to estimate credits, price per plan and the multiple versus competing tools. Prices measured 2026-12-22.">
+<meta property="og:url" content="https://sovit79.github.io/yt-llm-subtitle/calc/en/">
+<meta property="og:image" content="https://sovit79.github.io/yt-llm-subtitle/calc/en/og-calc-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="twitter:title" content="yt-llm-subtitle subtitle translation cost calculator">
+<meta property="twitter:description" content="Estimate credits and plan price from video length and subtitle lines. Prices measured 2026-12-22.">
+<meta name="twitter:image" content="https://sovit79.github.io/yt-llm-subtitle/calc/en/og-calc-en.png">
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12151d; --panel2:#171b26; --line:#252b3a;
+    --txt:#e8eaf0; --muted:#9aa3b2; --accent:#6ee7b7; --accent2:#34d399;
+    --accent-ink:#06231a; --warn:#fbbf24; --warn-bg:#221c0c; --warn-line:#5b4a1a;
+    --chip:#1c2230; --good-bg:#0f2a24; --good-line:#1f5a4b; --shadow:0 18px 50px rgba(0,0,0,.28);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1100px 620px at 78% -12%,#12302a 0%,transparent 60%),radial-gradient(760px 420px at 0% 30%,#111b33 0%,transparent 58%),var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 18px 64px}
+  header.hero{padding:16px 0 28px;border-bottom:1px solid var(--line)}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--accent);border:1px solid var(--good-line);
+    background:var(--good-bg);padding:5px 10px;border-radius:999px;letter-spacing:.02em}
+  h1{font-size:clamp(28px,5.4vw,44px);line-height:1.22;margin:16px 0 10px;letter-spacing:-.03em}
+  h1 .hl{color:var(--accent)}
+  .lead{color:var(--muted);font-size:clamp(15px,2.3vw,17px);max-width:64ch;margin:0 0 18px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+  .btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:13px 18px;border-radius:12px;
+    font-weight:700;text-decoration:none;font-size:15px;line-height:1.2;min-height:48px;border:1px solid transparent;cursor:pointer;
+    transition:transform .12s ease,opacity .12s ease,background .12s ease}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{background:#86efac}
+  .btn.ghost{border-color:var(--line);color:var(--txt);background:var(--panel)}
+  .btn.ghost:hover{border-color:#3a455c}
+  .btn:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #a7f3d0;outline-offset:2px}
+  .fine{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  .sec{margin-top:34px}
+  .sec h2{font-size:clamp(20px,3vw,26px);margin:0 0 6px;letter-spacing:-.01em}
+  .sec p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .calc-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+  .field{display:grid;gap:6px;margin-bottom:14px}
+  label{font-size:13px;font-weight:700;color:var(--txt)}
+  .hint{font-size:12px;color:var(--muted);font-weight:400}
+  input[type=number]{width:100%;min-height:48px;padding:11px 13px;border-radius:11px;border:1px solid var(--line);
+    background:#0d1018;color:var(--txt);font-size:17px;font-variant-numeric:tabular-nums}
+  .preset-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+  .chip-btn{border:1px solid var(--good-line);background:var(--good-bg);color:var(--accent);border-radius:999px;
+    padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer;min-height:36px}
+  .chip-btn:hover{filter:brightness(1.12)}
+  .result{background:linear-gradient(180deg,#102a23 0%,var(--panel) 80%);border:1px solid var(--good-line);border-radius:14px;padding:18px}
+  .result-label{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.04em}
+  .result-big{font-size:clamp(36px,7vw,54px);font-weight:800;line-height:1.1;letter-spacing:-.03em;margin:4px 0;font-variant-numeric:tabular-nums}
+  .result-big small{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .breakdown{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  .breakdown b{color:var(--txt)}
+  .summary{display:grid;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px}
+  .summary div{display:flex;justify-content:space-between;gap:12px}
+  .summary span:last-child{font-variant-numeric:tabular-nums;text-align:right;color:var(--txt);font-weight:700}
+  .summary .em{color:var(--accent);font-weight:800}
+  .formula{margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .formula code{background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:var(--txt);font-size:12px}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--panel2);white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  tr.ours{background:linear-gradient(90deg,var(--good-bg) 0%,var(--panel) 72%)}
+  tr.ours td:first-child{font-weight:800;color:var(--accent)}
+  .tag{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted);margin-left:6px;white-space:nowrap}
+  .tag.best{border-color:var(--good-line);color:var(--accent);background:var(--good-bg)}
+  .note{margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .warn-box{margin-top:14px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:12px;padding:12px 14px;font-size:13.5px;color:#e9d8a6}
+  .warn-box b{color:var(--warn)}
+  .small{font-size:12px;color:var(--muted)}
+  .compare-wrap table{min-width:760px}
+  .compare-wrap td:first-child{font-weight:600;color:var(--txt)}
+  .unavail{color:var(--muted)}
+  .foot{margin-top:38px;border-top:1px solid var(--line);padding-top:16px;font-size:12.5px;color:var(--muted)}
+  .foot p{margin:0 0 7px}
+  .noscript{margin-top:14px;border:1px solid var(--warn-line);background:var(--warn-bg);color:#e9d8a6;border-radius:12px;padding:12px 14px;font-size:13px}
+  @media (max-width:760px){
+    .calc-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .wrap{padding:20px 14px 52px}
+    th,td{padding:9px 9px}
+    table{font-size:12.5px}
+    .btn{width:100%}
+    .card{padding:14px}
+    .result{padding:15px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  @media (prefers-color-scheme:light){
+    :root{--bg:#f5f7f4;--panel:#ffffff;--panel2:#eef3ee;--line:#cfdacf;--txt:#14211a;--muted:#52645a;
+      --accent:#0f7a55;--accent2:#0b6b49;--accent-ink:#ffffff;--chip:#e8efe9;--good-bg:#e6f5ec;--good-line:#9bcfb3;
+      --warn-bg:#fff7df;--warn-line:#e4c76d;--shadow:0 14px 40px rgba(21,44,31,.10)}
+    body{background:radial-gradient(1100px 620px at 78% -12%,#d9f2e4 0%,transparent 60%),radial-gradient(760px 420px at 0% 30%,#e6eefb 0%,transparent 58%),var(--bg)}
+    input[type=number]{background:#fff;color:var(--txt)}
+    .result{background:linear-gradient(180deg,#e9f8ef 0%,var(--panel) 80%)}
+    .warn-box{color:#5c4708}
+    .btn.primary:hover{background:#0b6b49}
+    .btn.ghost:hover{border-color:#93a799}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <span class="badge">Free tool · public prices measured 2026-12-22</span>
+    <h1>Subtitle translation, <span class="hl">what does it cost?</span></h1>
+    <p class="lead">Enter a YouTube video length (minutes) and subtitle line count to estimate <b>yt-llm-subtitle</b> credits, the amount charged per plan and the multiple versus competing tools. With your own LLM API key the extension itself costs nothing.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=calc_en&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=cost_calc_v1" target="_blank" rel="noopener">See the yt-llm-subtitle landing page</a>
+      <a class="btn ghost" href="https://chromewebstore.google.com/detail/lcnnjnpklglmiialealiahhmibmnjadf?utm_source=calc_en&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=cost_calc_v1" target="_blank" rel="noopener">Install free from Chrome Web Store</a>
+    </div>
+    <p class="fine">The estimate uses public rates only. Actual deductions can vary slightly with subtitle batching and token count. <a href="../">Korean version (KO) →</a></p>
+  </header>
+
+  <noscript><div class="noscript">This calculator computes in inline browser JavaScript. The plan table and the comparison table below stay readable without scripts.</div></noscript>
+
+  <section class="sec" aria-labelledby="calcTitle">
+    <h2 id="calcTitle">Cost calculator</h2>
+    <p class="sub">The defaults match the measured example published on the landing page (TED 19 minutes · 338 lines = 5 credits).</p>
+    <div class="card">
+      <div class="calc-grid">
+        <form id="calcForm" novalidate>
+          <div class="field">
+            <label for="minutes">Video length <span class="hint">(minutes, greater than 0)</span></label>
+            <input id="minutes" name="minutes" type="number" inputmode="decimal" min="0.1" max="100000" step="0.1" value="19" aria-describedby="minutesHint">
+            <span class="small" id="minutesHint">Calculated at 1 hour ≈ 11 credits.</span>
+          </div>
+          <div class="field">
+            <label for="lines">Subtitle lines <span class="hint">(0 if unknown)</span></label>
+            <input id="lines" name="lines" type="number" inputmode="numeric" min="0" max="10000000" step="1" value="338">
+            <span class="small">Scaled from the measured TED example: 19 minutes · 338 lines = 5 credits.</span>
+          </div>
+          <div class="preset-row">
+            <button class="chip-btn" type="button" id="presetTed">Measured TED example: 19 min · 338 lines</button>
+          </div>
+        </form>
+
+        <div class="result" aria-live="polite" id="resultBox">
+          <div class="result-label">ESTIMATED CREDITS NEEDED</div>
+          <div class="result-big"><span id="outCredits">5</span> <small>credits</small></div>
+          <p class="breakdown" id="breakdown">Larger of <b>4 credits</b> by time and <b>5 credits</b> by lines: 19 min × 11 ÷ 60, 338 lines × 5 ÷ 338.</p>
+          <div class="summary">
+            <div><span>Video length</span><span id="outHours">0.32 h</span></div>
+            <div><span>Our estimated usage <span class="small">(k3000 unit rate)</span></span><span id="outUsage">₩4.69</span></div>
+            <div><span>Fluently, same length <span class="small">($1.00/hour ≈ ₩1,333)</span></span><span id="outFluently">₩422</span></div>
+            <div><span>Versus Fluently</span><span class="em" id="outRatio">~90×</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="formula">Formula: <code>max(ceil(minutes × 11 ÷ 60), ceil(lines × 5 ÷ 338))</code>. If lines is 0 only the time estimate is used. Published rates: <b>1 hour ≈ 11 credits</b>, <b>at least 1 credit per subtitle batch (about 48 lines)</b>, <b>measured TED 19 min · 338 lines = 5 credits</b>.</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="plansTitle">
+    <h2 id="plansTitle">Price by plan (PayApp · KRW)</h2>
+    <p class="sub">The five KRW plans measured on the live /buy page on 2026-12-22. Credits are granted immediately after top-up.</p>
+    <div class="table-wrap">
+      <table id="plansTable">
+        <thead>
+          <tr><th>Plan</th><th>Price</th><th class="num">Credits</th><th>Bonus</th><th class="num">Per credit</th><th class="num">Est. cost for this video</th><th class="num">Minimum purchase</th><th class="num">Versus Fluently</th></tr>
+        </thead>
+        <tbody>
+          <tr data-plan="k1000"><td>k1000</td><td>₩1,000</td><td class="num">1,000 credits</td><td>—</td><td class="num" data-unit="k1000">₩1.00</td><td class="num" data-usage="k1000">₩5.00</td><td class="num" data-buy="k1000">₩1,000 (1×)</td><td class="num" data-ratio="k1000">~84×</td></tr>
+          <tr data-plan="k3000" class="ours"><td>k3000 <span class="tag best">Main plan</span></td><td>₩3,000</td><td class="num">3,200 credits</td><td>Bonus +200</td><td class="num" data-unit="k3000">₩0.94</td><td class="num" data-usage="k3000">₩4.69</td><td class="num" data-buy="k3000">₩3,000 (1×)</td><td class="num" data-ratio="k3000">~90×</td></tr>
+          <tr data-plan="k5000"><td>k5000</td><td>₩5,000</td><td class="num">5,500 credits</td><td>Bonus +500</td><td class="num" data-unit="k5000">₩0.91</td><td class="num" data-usage="k5000">₩4.55</td><td class="num" data-buy="k5000">₩5,000 (1×)</td><td class="num" data-ratio="k5000">~93×</td></tr>
+          <tr data-plan="k10000"><td>k10000</td><td>₩10,000</td><td class="num">12,000 credits</td><td>Bonus +2,000</td><td class="num" data-unit="k10000">₩0.83</td><td class="num" data-usage="k10000">₩4.17</td><td class="num" data-buy="k10000">₩10,000 (1×)</td><td class="num" data-ratio="k10000">~101×</td></tr>
+          <tr data-plan="k30000"><td>k30000</td><td>₩30,000</td><td class="num">39,000 credits</td><td>Bonus +9,000</td><td class="num" data-unit="k30000">₩0.77</td><td class="num" data-usage="k30000">₩3.85</td><td class="num" data-buy="k30000">₩30,000 (1×)</td><td class="num" data-ratio="k30000">~110×</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">“Est. cost for this video” is estimated credits × (plan price ÷ plan credits). In practice you buy a plan once and receive its credits, so “Minimum purchase” is shown as well. “Versus Fluently” compares against Fluently's $1.00 per hour (≈ ₩1,333 at 1,333.08 KRW/USD, 2026-12-22) for the same video length.</p>
+    <div class="warn-box"><b>Read this first:</b> this extension <b>only translates videos that already have source subtitles (including YouTube auto captions)</b>. It does not transcribe audio into new subtitles. With your own LLM key the extension costs nothing; credits are only used when you have no key. Unused credits can be requested as a full refund within 7 days of payment (contact sovit79@gmail.com).</div>
+  </section>
+
+  <section class="sec compare-wrap" aria-labelledby="compareTitle">
+    <h2 id="compareTitle">Cost per hour for 9 competing tools</h2>
+    <p class="sub">Prices measured 2026-12-22. Every value is copied from the public price shown on the landing page, and the hourly figure is public price divided by public time information.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Public price (measured 2026-12-22)</th><th>Published time value / basis</th><th class="num">Cost per hour</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>VinnerVi</td><td>$5 / 900 credits (one-time, no expiry) · $6 / month for 1,800 credits</td><td>About 1 credit/min → 60 credits/hour</td><td class="num">~$0.20~$0.33/h<br><span class="small">≈ ₩267~₩444</span></td></tr>
+          <tr><td>Transmonkey / YouTube Translator</td><td>$6 / 50 credits (50 min) · Pro $12 / month (500 min) · $99 / year</td><td>50 min = $6, 500 min = $12</td><td class="num">~$1.44~$7.20/h<br><span class="small">≈ ₩1,920~₩9,598</span></td></tr>
+          <tr><td>Fluently</td><td>$9.99 / month = 10 hours · $24.99 / month = 30 hours</td><td>$1.00 per hour (10-hour basis)</td><td class="num">~$0.83~$1.00/h<br><span class="small">≈ ₩1,110~₩1,333</span></td></tr>
+          <tr><td>YouTube Auto Subtitle Translator PRO</td><td>100 videos free · $2.99 / month · $14.99 / year</td><td>Video-hour limit not published</td><td class="num unavail">Not computable<br><span class="small">(no time data)</span></td></tr>
+          <tr><td>Dual Subtitles for YouTube</td><td>50 free uses per day · $4.99 / month · $29.99 / year</td><td>Video-hour limit not published</td><td class="num unavail">Not computable<br><span class="small">(no time data)</span></td></tr>
+          <tr><td>TranslateTube</td><td>$6.99 / month · $49.99 / year</td><td>Video-hour limit not published</td><td class="num unavail">Not computable<br><span class="small">(no time data)</span></td></tr>
+          <tr><td>Language Reactor</td><td>Free · Pro $5.95 / month · $39.95 / year (as of 2026-10)</td><td>Video-hour limit not published</td><td class="num unavail">Not computable<br><span class="small">(no time data)</span></td></tr>
+          <tr><td>Trancy</td><td>Free · Premium about $3 / month · $27 / year</td><td>Video-hour limit not published</td><td class="num unavail">Not computable<br><span class="small">(no time data)</span></td></tr>
+          <tr><td>LingSub</td><td>$1.90 / 10 credits · $16.90 / 100 credits</td><td>Hours per credit not published</td><td class="num unavail">Not computable<br><span class="small">(no time data)</span></td></tr>
+          <tr class="ours"><td>yt-llm-subtitle</td><td>1 credit ≈ ₩1 · ₩1,000 / 1,000 credits · ₩3,000 / 3,200 credits</td><td>1 hour ≈ 11 credits → about ₩10 per hour ($0.0075)</td><td class="num">~₩10/h<br><span class="small">($0.0075)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">On a same-hours basis against Fluently, the landing page states <b>about 130×</b> cheaper. Tools that publish no time information are left as “Not computable” instead of guessing an hourly cost. FX 1,333.08 KRW/USD (2026-12-22).</p>
+  </section>
+
+  <section class="sec" aria-labelledby="methodTitle">
+    <h2 id="methodTitle">Sources and limits</h2>
+    <div class="card">
+      <p style="margin:0 0 8px"><b>Measurement date:</b> 2026-12-22. Only values read directly from the live landing page <code>https://sovit79.github.io/yt-llm-subtitle/</code> and the payment page <code>https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy</code> were used.</p>
+      <p style="margin:0 0 8px"><b>Plan values:</b> k1000 ₩1,000/1,000 credits, k3000 ₩3,000/3,200 credits (+200), k5000 ₩5,000/5,500 credits (+500), k10000 ₩10,000/12,000 credits (+2,000), k30000 ₩30,000/39,000 credits (+9,000).</p>
+      <p style="margin:0 0 8px"><b>Rates:</b> 1 credit ≈ ₩1, 1 hour ≈ 11 credits, at least 1 credit per subtitle batch (about 48 lines). Batches with many tokens may deduct slightly more. Measured TED 19 min · 338 lines = 5 credits; a 12-hour drama ≈ 130 credits.</p>
+      <p style="margin:0"><b>Limits:</b> credit values on this page are estimates computed from published rates. Real charges can vary with subtitle length, token volume and batch count. Paid plans also include three USD PayPal tiers (u5/u10/u20), but this calculator shows only the five KRW PayApp tiers.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>yt-llm-subtitle · YouTube subtitle translation Chrome extension · cost calculator (public prices as of 2026-12-22)</p>
+    <p>Free tool · contact sovit79@gmail.com · unused credits are fully refundable within 7 days of payment</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var PLANS = [
+    { id: "k1000",  price: 1000,  credits: 1000  },
+    { id: "k3000",  price: 3000,  credits: 3200  },
+    { id: "k5000",  price: 5000,  credits: 5500  },
+    { id: "k10000", price: 10000, credits: 12000 },
+    { id: "k30000", price: 30000, credits: 39000 }
+  ];
+  var CREDITS_PER_HOUR = 11;
+  var TED_MINUTES = 19;
+  var TED_LINES = 338;
+  var TED_CREDITS = 5;
+  var FX_KRW_PER_USD = 1333.08;
+  var FLUENTLY_USD_PER_HOUR = 1.00;
+
+  var minutesEl = document.getElementById("minutes");
+  var linesEl = document.getElementById("lines");
+  var presetBtn = document.getElementById("presetTed");
+  var outCredits = document.getElementById("outCredits");
+  var breakdown = document.getElementById("breakdown");
+  var outHours = document.getElementById("outHours");
+  var outUsage = document.getElementById("outUsage");
+  var outFluently = document.getElementById("outFluently");
+  var outRatio = document.getElementById("outRatio");
+
+  function won(x){
+    var digits = x < 100 ? 2 : 0;
+    return "₩" + Number(x).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+  function cr(n){
+    return Number(n).toLocaleString("en-US");
+  }
+  function mult(n){
+    if (n >= 100) return Math.round(n) + "×";
+    if (n >= 10) return n.toFixed(0) + "×";
+    return n.toFixed(1) + "×";
+  }
+  function estimate(minutes, lines){
+    var timeCredits = Math.max(1, Math.ceil((minutes * CREDITS_PER_HOUR) / 60));
+    var lineCredits = lines > 0 ? Math.ceil((lines * TED_CREDITS) / TED_LINES) : 0;
+    return {
+      timeCredits: timeCredits,
+      lineCredits: lineCredits,
+      credits: Math.max(timeCredits, lineCredits, 1)
+    };
+  }
+
+  function setCells(plan, usage, buyText, ratioText){
+    var u = document.querySelector('[data-usage="' + plan.id + '"]');
+    var b = document.querySelector('[data-buy="' + plan.id + '"]');
+    var r = document.querySelector('[data-ratio="' + plan.id + '"]');
+    var unit = document.querySelector('[data-unit="' + plan.id + '"]');
+    if (unit) unit.textContent = won(plan.price / plan.credits);
+    if (u) u.textContent = won(usage);
+    if (b) b.textContent = buyText;
+    if (r) r.textContent = ratioText;
+  }
+
+  function render(){
+    var minutes = Number(minutesEl.value);
+    var lines = Number(linesEl.value);
+    if (!Number.isFinite(minutes) || minutes <= 0) {
+      outCredits.textContent = "—";
+      breakdown.textContent = "Enter a video length in minutes greater than 0.";
+      outHours.textContent = "—";
+      outUsage.textContent = "—";
+      outFluently.textContent = "—";
+      outRatio.textContent = "—";
+      return;
+    }
+    if (!Number.isFinite(lines) || lines < 0) lines = 0;
+    var e = estimate(minutes, lines);
+    var hours = minutes / 60;
+    var fluentlyCost = hours * FLUENTLY_USD_PER_HOUR * FX_KRW_PER_USD;
+
+    outCredits.textContent = cr(e.credits);
+    outHours.textContent = hours >= 100 ? hours.toFixed(0) + " h" : hours.toFixed(2) + " h";
+    var linePart = lines > 0
+      ? "<b>" + cr(e.lineCredits) + " credits</b> by lines (" + cr(lines) + " lines × 5 ÷ 338)"
+      : "lines = 0 → time estimate only";
+    breakdown.innerHTML = "Larger of <b>" + cr(e.timeCredits) + " credits</b> by time (" + cr(minutes) + " min × 11 ÷ 60) and " + linePart + ".";
+
+    var k3000 = PLANS[1];
+    var kUsage = e.credits * k3000.price / k3000.credits;
+    var kRatio = fluentlyCost / kUsage;
+    outUsage.textContent = won(kUsage);
+    outFluently.textContent = won(fluentlyCost);
+    outRatio.textContent = "~" + mult(kRatio);
+
+    for (var i = 0; i < PLANS.length; i++){
+      var p = PLANS[i];
+      var unitPrice = p.price / p.credits;
+      var usage = e.credits * unitPrice;
+      var purchases = Math.max(1, Math.ceil(e.credits / p.credits));
+      var total = purchases * p.price;
+      var buyText = won(total) + " (" + purchases + "×)";
+      var ratio = fluentlyCost / usage;
+      setCells(p, usage, buyText, "~" + mult(ratio));
+    }
+  }
+
+  presetBtn.addEventListener("click", function(){
+    minutesEl.value = TED_MINUTES;
+    linesEl.value = TED_LINES;
+    render();
+    minutesEl.focus();
+  });
+  minutesEl.addEventListener("input", render);
+  linesEl.addEventListener("input", render);
+  document.getElementById("calcForm").addEventListener("submit", function(ev){ ev.preventDefault(); render(); });
+  render();
+})();
+</script>
+</body>
+</html>
