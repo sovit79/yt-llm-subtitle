@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Much Does It Cost to Translate YouTube Subtitles?</title>
+<meta name="description" content="Estimate YouTube subtitle translation cost by video length, see how $5 one-time credits compare with monthly plans, and try your own LLM key.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b0d12">
+<link rel="canonical" href="https://sovit79.github.io/yt-llm-subtitle/guide/translate-youtube-subtitles-cost/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How Much Does It Cost to Translate YouTube Subtitles?">
+<meta property="og:description" content="Estimate YouTube subtitle translation cost by video length, see how $5 one-time credits compare with monthly plans, and try your own LLM key.">
+<meta property="og:url" content="https://sovit79.github.io/yt-llm-subtitle/guide/translate-youtube-subtitles-cost/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Do I need my own LLM API key?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. You can use your own key for free, or top up credits starting at ₩1,000 (1,000 credits) or $5 (6,000 credits) and use the licence key in the same field."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is there a monthly subscription?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Credits are one-time purchases with no auto-renewal. Unused credits can be refunded in full within 7 days of payment per the seller’s stated policy."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is my 2-hour video cheaper than my 20-minute one?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Probably because the longer video has fewer subtitle lines (music, silence, slower speech). Cost follows the caption lines sent to the LLM, not the runtime. Check with the calculator using each video’s actual line count."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12151d; --panel2:#171b26; --line:#252b3a;
+    --txt:#e8eaf0; --muted:#9aa3b2; --accent:#6ee7b7; --accent2:#34d399;
+    --accent-ink:#06231a; --chip:#1c2230; --shadow:0 18px 50px rgba(0,0,0,.28);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1100px 620px at 78% -12%,#12302a 0%,transparent 60%),radial-gradient(760px 420px at 0% 30%,#111b33 0%,transparent 58%),var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 18px 64px}
+  header.hero{padding:16px 0 28px;border-bottom:1px solid var(--line)}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--accent);border:1px solid #1f5a4b;
+    background:#0f2a24;padding:5px 10px;border-radius:999px;letter-spacing:.02em;max-width:100%}
+  h1{font-size:clamp(26px,6.2vw,44px);line-height:1.22;margin:16px 0 10px;letter-spacing:-.03em;overflow-wrap:break-word}
+  h1 .hl{color:var(--accent)}
+  .lead{color:var(--muted);font-size:clamp(15px,2.3vw,17px);max-width:64ch;margin:0 0 18px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+  .btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:13px 18px;border-radius:12px;
+    font-weight:700;text-decoration:none;font-size:15px;line-height:1.2;min-height:48px;border:1px solid transparent;cursor:pointer;
+    text-align:center;transition:transform .12s ease,background .12s ease}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{background:#86efac}
+  .btn.ghost{border-color:var(--line);color:var(--txt);background:var(--panel)}
+  .btn.ghost:hover{border-color:#3a455c}
+  .btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a7f3d0;outline-offset:2px}
+  .fine{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  .sec{margin-top:34px}
+  .sec h2{font-size:clamp(20px,3.4vw,26px);margin:0 0 6px;letter-spacing:-.01em;overflow-wrap:break-word}
+  .sec p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .card h3{margin:0 0 6px;font-size:16.5px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .k{color:var(--txt);font-weight:700}
+  .steps{padding-left:1.3em;color:var(--muted);margin:0 0 14px}
+  .steps li{margin:.45em 0}
+  .steps b{color:var(--txt)}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
+  caption{caption-side:top;text-align:left;padding:14px 16px 0;color:var(--muted);font-size:16px;font-weight:700}
+  th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  thead th{color:var(--muted);font-weight:600;font-size:13px;letter-spacing:.02em;text-transform:uppercase}
+  tbody th{font-weight:700}
+  tr:last-child td,tr:last-child th{border-bottom:0}
+  tr.ours{background:#0f2a24}
+  tr.ours th{color:var(--accent)}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin:10px 0}
+  summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:15.5px}
+  details p{margin:0 0 14px;color:var(--muted);font-size:14.5px;overflow-wrap:break-word}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:12.5px}
+  footer p{margin:.35em 0}
+  code{overflow-wrap:anywhere;word-break:break-all;font-size:12px}
+  @media (max-width:420px){
+    .wrap{padding:20px 14px 48px}
+    .btn{width:100%}
+    .card{padding:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="badge">yt-llm-subtitle · cost guide · updated 2026-12-24</span>
+  <h1>How much does it cost to <span class="hl">translate YouTube subtitles?</span></h1>
+  <p class="lead">Short answer: it depends on how you pay for translation — your own LLM key (you pay your provider), a monthly subscription (for example VinnerVi at $6/month for 1,800 credits), or one-time credit packs (yt-llm-subtitle: $5 for 6,000 credits, no subscription). Here is what actually drives the cost, and how to estimate it for a specific video.</p>
+  <div class="cta-row">
+    <a class="btn primary" href="https://sovit79.github.io/yt-llm-subtitle/calc/en/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=guide_v1">Estimate with the cost calculator →</a>
+    <a class="btn ghost" href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=guide_v1">See plans &amp; start free →</a>
+  </div>
+  <p class="fine">Prices compared on 2026-12-24. Check each seller’s page before buying.</p>
+</header>
+
+<section class="sec" id="drivers">
+  <h2>What drives the cost of subtitle translation</h2>
+  <p class="sub">Two things, mostly.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Subtitle length, not video length</h3>
+      <p>YouTube’s caption blocks are usually 8–12 seconds long. The number of <span class="k">lines and characters</span> in them is what an LLM bills for. A quiet interview and a fast-talking vlog of the same duration cost very differently.</p>
+    </div>
+    <div class="card">
+      <h3>Who you pay</h3>
+      <p>With <span class="k">your own API key</span>, you pay your LLM provider directly and the extension costs $0. With <span class="k">credits</span>, the service bundles the LLM call, billing, and refunds into one balance.</p>
+    </div>
+  </div>
+  <p class="sub" style="margin-top:14px">That is why a per-minute price is only a rough guide: VinnerVi advertises about 1 credit per minute on existing subtitles, LingSub charges by task size, and Subtitle-translator.com counts 1 credit per character. None of them can quote your exact video without knowing its line count.</p>
+</section>
+
+<section class="sec" id="math">
+  <h2>The math: credits, dollars and won</h2>
+  <p class="sub">How yt-llm-subtitle’s public pricing page describes it:</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>₩1,000 → 1,000 credits</h3>
+      <p>via PayApp (Korean cards, KakaoPay). <span class="k">$5 → 6,000 credits</span> via PayPal. Larger packs scale up: ₩3,000 → 3,200 · ₩10,000 → 12,000 · $10 → 13,000 · $20 → 28,000.</p>
+    </div>
+    <div class="card">
+      <h3>1 credit ≈ ₩1</h3>
+      <p>Each subtitle batch (about 48 lines) uses <span class="k">at least 1 credit</span>; longer batches cost a little more. The pricing page puts a typical translation at about <span class="k">$0.0075 per hour of video</span> using credits.</p>
+    </div>
+  </div>
+
+  <div class="tablewrap" style="margin-top:16px">
+    <table>
+      <caption>Competitor pricing observed on 2026-12-24</caption>
+      <thead>
+        <tr><th scope="col">Service</th><th scope="col">How you pay</th><th scope="col">Entry price</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">VinnerVi</th><td>One-time credits or $6/month</td><td>$5 → 900 credits; $6/mo → 1,800 credits</td></tr>
+        <tr><th scope="row">Subtitle-translator.com</th><td>One-time credit packs</td><td>$4.99 → 500,000 credits (~$0.28/hr)</td></tr>
+        <tr><th scope="row">TranscriptAPI</th><td>Monthly or one-time</td><td>$49/mo → 25,000 credits; top-ups from $10</td></tr>
+        <tr class="ours"><th scope="row">yt-llm-subtitle</th><td>Your own key, or one-time credits</td><td>Free with your key; $5 → 6,000 credits</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sub" style="margin-top:10px">Prices change; check each page before buying. The point of the table is the shape, not the digits: monthly plans add up, one-time packs do not.</p>
+</section>
+
+<section class="sec" id="estimate">
+  <h2>Estimate it for your own video</h2>
+  <p class="sub">Enter the video length in minutes and the subtitle line count. The calculator returns the credits, the plan price, and the multiple versus competing tools. Its prices were measured on 2026-12-22.</p>
+  <p style="font-size:15px">If the number is small, a single ₩1,000 or $5 top-up covers a lot of videos. If you already pay for an LLM, skip credits entirely and use your own key.</p>
+  <div class="cta-row">
+    <a class="btn primary" href="https://sovit79.github.io/yt-llm-subtitle/calc/en/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=guide_v1">Open the cost calculator →</a>
+  </div>
+</section>
+
+<section class="sec" id="byok">
+  <h2>Translate with your own LLM key instead</h2>
+  <p class="sub">If you already have an OpenAI-compatible API key (or a free-tier key from a provider), the extension costs nothing beyond what your provider charges.</p>
+  <ol class="steps">
+    <li>Install the extension from the <a href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=guide_v1">English product page</a> (Chrome Web Store link and ZIP releases are there).</li>
+    <li>Paste your API base URL, model, and key. <b>34 provider presets</b> fill in the URL for you.</li>
+    <li>Open a YouTube video that has a caption track, press <b>Translate again</b>, and the translation is laid over the video on the original timing.</li>
+  </ol>
+  <p class="sub">Videos without a caption track cannot be translated this way: there is no source text, and subtitles burned into the picture cannot be removed. Audio transcription is not part of this extension.</p>
+  <p style="font-size:15px">When you would rather not manage a key, buy a credit pack on the <a href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=guide_v1">top-up page</a> and paste the licence key into the same API key field.</p>
+</section>
+
+<section class="sec" id="faq">
+  <h2>FAQ</h2>
+  <details open>
+    <summary>Do I need my own LLM API key?</summary>
+    <p>No. You can use your own key for free, or top up credits starting at ₩1,000 (1,000 credits) or $5 (6,000 credits) and use the licence key in the same field.</p>
+  </details>
+  <details>
+    <summary>Is there a monthly subscription?</summary>
+    <p>No. Credits are one-time purchases with no auto-renewal. Unused credits can be refunded in full within 7 days of payment per the seller’s stated policy.</p>
+  </details>
+  <details>
+    <summary>Why is my 2-hour video cheaper than my 20-minute one?</summary>
+    <p>Probably because the longer video has fewer subtitle lines (music, silence, slower speech). Cost follows the caption lines sent to the LLM, not the runtime. Check with the calculator using each video’s actual line count.</p>
+  </details>
+</section>
+
+<footer>
+  <p>yt-llm-subtitle — Chrome extension and Android app that translate a video’s own caption track with your LLM. This is an independent guide; competitor prices were read from public pages on 2026-12-24 and may change.</p>
+  <p>Funnel links on this page carry <code>utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=guide_v1</code>.</p>
+</footer>
+
+</div>
+</body>
+</html>
