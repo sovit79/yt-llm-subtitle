@@ -1,12 +1,12 @@
 {
  "extName": {
-  "message": "YouTube 字幕 · 你自己的法學碩士"
+  "message": "YouTube 字幕 · 你自己的大語言模型"
  },
  "shortName": {
   "message": "AI Subtitles"
  },
  "extDesc": {
-  "message": "使用您自己的法學碩士（相容 OpenAI）翻譯 YouTube 字幕。顯示原文/翻譯，調整大小、位置、背景和同步。"
+  "message": "使用你自己的大語言模型（OpenAI 相容）翻譯 YouTube 字幕。顯示原文/翻譯，調整字幕大小、位置、背景和同步。"
  },
  "actionTitle": {
   "message": "AI字幕設定（點擊YouTube）"
