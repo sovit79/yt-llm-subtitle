@@ -207,6 +207,65 @@
   </details>
 </section>
 
+<section class="sec" id="compare">
+  <h2>One-time credits vs. monthly subscription tools</h2>
+  <p class="sub">A plain comparison of how you pay and where the translation runs — no names, no claims about other products’ numbers.</p>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">What matters</th>
+          <th scope="col">yt-llm-subtitle · one-time credits</th>
+          <th scope="col">yt-llm-subtitle · your own key</th>
+          <th scope="col">Typical monthly subscription tool</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">How you pay</th>
+          <td>Buy credits once: ₩1,000 → 1,000 credits (PayApp) or $5 → 6,000 credits (PayPal).</td>
+          <td>$0 for the extension; you pay your LLM provider directly.</td>
+          <td>Usually a recurring charge each month until you cancel; check that tool’s pricing page for the amount.</td>
+        </tr>
+        <tr>
+          <th scope="row">Renewal</th>
+          <td>No auto-renewal. Credits stay until used.</td>
+          <td>None.</td>
+          <td>Renews automatically unless you cancel.</td>
+        </tr>
+        <tr>
+          <th scope="row">What burns the balance</th>
+          <td>Caption lines sent to the LLM: about 48 lines per credit, so cost follows the video’s line count, not its runtime.</td>
+          <td>Your provider’s token pricing applies to the lines sent.</td>
+          <td>Usually a flat monthly fee regardless of how many lines you translate that month.</td>
+        </tr>
+        <tr>
+          <th scope="row">Where translation runs</th>
+          <td>Through the developer’s proxy to your chosen LLM endpoint; only licence hash, credits and token counts are stored.</td>
+          <td>Only to the endpoint you configure; key and cache stay in the browser.</td>
+          <td>Depends on the tool; read its privacy policy.</td>
+        </tr>
+        <tr>
+          <th scope="row">Best for</th>
+          <td>Occasional or bursty translation, or when a subscription would sit unused for months.</td>
+          <td>Anyone who already has an OpenAI-compatible key.</td>
+          <td>Users who want the same monthly bill regardless of line count.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card">
+      <h3>Run your own numbers</h3>
+      <p>Put the video’s caption line count into the <a href="https://sovit79.github.io/yt-llm-subtitle/calc/en/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=guide_compare_v1">cost calculator</a> and see how many credits it takes.</p>
+    </div>
+    <div class="card">
+      <h3>See how the credits work</h3>
+      <p>The <a href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=guide_compare_v1">extension page</a> lists the features, and the <a href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=guide_compare_v1">top-up page</a> shows the current credit packs.</p>
+    </div>
+  </div>
+</section>
+
 <footer>
   <p>yt-llm-subtitle — Chrome extension and Android app that translate a video’s own caption track with your LLM. This is an independent guide; competitor prices were read from public pages on 2026-12-24 and may change.</p>
   <p>Funnel links on this page carry <code>utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=yt-llm-subtitle&amp;utm_content=guide_v1</code>.</p>
