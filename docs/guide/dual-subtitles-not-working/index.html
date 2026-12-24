@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Dual Subtitles Not Working? Check This First (2026)</title>
+<meta name="description" content="YouTube dual subtitles not working? Run two-minute checks, learn when an extension is really broken, and compare alternatives, free ones included.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b0d12">
+<link rel="canonical" href="https://sovit79.github.io/yt-llm-subtitle/guide/dual-subtitles-not-working/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="YouTube Dual Subtitles Not Working? Check This First (2026)">
+<meta property="og:description" content="YouTube dual subtitles not working? Run two-minute checks, learn when an extension is really broken, and compare alternatives, free ones included.">
+<meta property="og:url" content="https://sovit79.github.io/yt-llm-subtitle/guide/dual-subtitles-not-working/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Did YouTube remove the dual subtitles extension?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "YouTube has not announced anything about a specific extension. The listing for the most-installed one, YouTube™ Dual Subtitles, simply has not been updated since November 29, 2024, and its recent reviews report that it stopped working. A future update is always possible, but there was none as of December 24, 2026."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can YouTube show two official subtitle tracks at the same time?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The player allows one caption track at a time, and Auto-translate replaces it rather than adding a line. What every dual-subtitle extension does is show the original caption plus a translation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is there a free way to get dual subtitles on YouTube?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. YouTube's Auto-translate and transcript panel cost nothing. Among extensions, yt-llm-subtitle is free if you connect your own LLM API key; without a key, credits start at $5 for 6,000 credits or ₩1,000 for 1,000 credits (as of December 24, 2026), with no subscription."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why do I see only the original line at first?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Translation arrives in batches from your current playback position. Until the first batch comes back, \"Original + translation\" mode shows the original alone. Once a video has been translated, the result is cached for next time."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work on Shorts or live streams?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The extension runs on YouTube watch pages, Shorts, and live pages, as long as the video has a caption track. On a small player the two lines take up more of the frame, so lower the font size or raise the subtitle box."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if the video has no captions at all?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "There is nothing to translate. Auto-generated captions count as a track; videos without any captions, or live streams without captions, cannot be translated by yt-llm-subtitle because it does not convert audio to text."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12151d; --panel2:#171b26; --line:#252b3a;
+    --txt:#e8eaf0; --muted:#9aa3b2; --accent:#6ee7b7; --accent2:#34d399;
+    --accent-ink:#06231a; --chip:#1c2230; --shadow:0 18px 50px rgba(0,0,0,.28);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1100px 620px at 78% -12%,#12302a 0%,transparent 60%),radial-gradient(760px 420px at 0% 30%,#111b33 0%,transparent 58%),var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 18px 64px}
+  header.hero{padding:16px 0 28px;border-bottom:1px solid var(--line)}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--accent);border:1px solid #1f5a4b;
+    background:#0f2a24;padding:5px 10px;border-radius:999px;letter-spacing:.02em;max-width:100%}
+  h1{font-size:clamp(26px,6.2vw,44px);line-height:1.22;margin:16px 0 10px;letter-spacing:-.03em;overflow-wrap:break-word}
+  h1 .hl{color:var(--accent)}
+  .lead{color:var(--muted);font-size:clamp(15px,2.3vw,17px);max-width:64ch;margin:0 0 18px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+  .btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:13px 18px;border-radius:12px;
+    font-weight:700;text-decoration:none;font-size:15px;line-height:1.2;min-height:48px;border:1px solid transparent;cursor:pointer;
+    text-align:center;transition:transform .12s ease,background .12s ease}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{background:#86efac}
+  .btn.ghost{border-color:var(--line);color:var(--txt);background:var(--panel)}
+  .btn.ghost:hover{border-color:#3a455c}
+  .btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a7f3d0;outline-offset:2px}
+  .fine{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  .sec{margin-top:34px}
+  .sec h2{font-size:clamp(20px,3.4vw,26px);margin:0 0 6px;letter-spacing:-.01em;overflow-wrap:break-word}
+  .sec p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .card h3{margin:0 0 6px;font-size:16.5px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .k{color:var(--txt);font-weight:700}
+  .steps{padding-left:1.3em;color:var(--muted);margin:0 0 14px}
+  .steps li{margin:.45em 0}
+  .steps b{color:var(--txt)}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
+  caption{caption-side:top;text-align:left;padding:14px 16px 0;color:var(--muted);font-size:16px;font-weight:700}
+  th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  thead th{color:var(--muted);font-weight:600;font-size:13px;letter-spacing:.02em;text-transform:uppercase}
+  tbody th{font-weight:700}
+  tr:last-child td,tr:last-child th{border-bottom:0}
+  tr.ours{background:#0f2a24}
+  tr.ours th{color:var(--accent)}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin:10px 0}
+  summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:15.5px}
+  details p{margin:0 0 14px;color:var(--muted);font-size:14.5px;overflow-wrap:break-word}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:12.5px}
+  footer p{margin:.35em 0}
+  code{overflow-wrap:anywhere;word-break:break-all;font-size:12px}
+  @media (max-width:420px){
+    .wrap{padding:20px 14px 48px}
+    .btn{width:100%}
+    .card{padding:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="badge">yt-llm-subtitle · subtitle problems guide · updated 2026-12-24</span>
+  <h1>YouTube Dual Subtitles Not Working? Check This First (2026)</h1>
+  <p class="lead">You hit play expecting two lines — the original caption above, a translation underneath — and got one line, or none. YouTube dual subtitles not working is a common problem because YouTube itself has never offered two subtitle lines at once. Every dual-subtitle setup is a browser extension drawing its own layer over the player. When that extension stops keeping up with the player, the second line disappears.</p>
+  <p class="lead">Some causes you can fix in two minutes. Others mean the extension you installed is no longer being maintained. This guide runs the quick checks first, then shows how to tell the difference and what to use instead — including free options.</p>
+</header>
+
+<section class="sec" id="short-answer">
+  <h2>Short answer</h2>
+<ul>
+<li><b>YouTube has no built-in dual subtitles.</b> Its player shows one caption track at a time, and Auto-translate replaces that line instead of adding a second one. Two lines always come from an extension.</li>
+<li><b>Most sudden failures are local.</b> A tab left open through an extension update, a video with no caption track, or a second subtitle extension (or an ad blocker) competing for the same player area can all hide the second line.</li>
+<li><b>Check the update date before you keep troubleshooting.</b> If the extension has not been updated in a year and recent reviews say it stopped working, waiting will not fix it.</li>
+<li><b>Practical replacements:</b> YouTube's own Auto-translate or transcript panel (free, no install), another maintained extension, or <a href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=alt_article_v1&amp;utm_content=alt_landing_v1">yt-llm-subtitle</a> — a desktop Chrome extension that stacks the original caption above your translation, and is free when you connect your own LLM key.</li>
+</ul>
+</section>
+<section class="sec" id="why-dual-subtitles-stop-working-on-youtube">
+  <h2>Why dual subtitles stop working on YouTube</h2>
+<p>A dual-subtitle extension does not create subtitles. It reads the caption track YouTube already has (the creator's captions or YouTube's auto-generated ones) and draws a second line from it. That means the extension relies on how YouTube's player exposes captions, cue timing, and the video element. YouTube changes those internals from time to time, and when it does, extensions that are actively maintained ship an update. Extensions that are not simply go blank.</p>
+<p>The most-installed dual-subtitle extension shows the pattern clearly. "YouTube™ Dual Subtitles" has about 200,000 users on the Chrome Web Store, but its listing was last updated on November 29, 2024 (version 3.7.3). Store data checked on December 24, 2026 shows a rating of about 2.2 out of 5 from roughly 1,360 ratings, and the newest reviews describe exactly the problem you are probably having. One review from December 18, 2026 reads: "Doesn't work and even breaks existing subtitles." A second, from December 2, 2026, is shorter: "Not working."</p>
+<p>Third-party roundups have been saying the same thing since early 2026. Rabbitpair (April 2026) wrote that "since February 2026, widespread user reports indicate the extension has stopped working." Fluent by Accident (October 2026) found that reviews since May 2026 report it no longer works, and FluentAI (updated December 2026) noted a reviewer from February 2026 saying "it no longer functions at all." We cannot say whether the developer will ever ship a fix. As of December 24, 2026, there has been no update for about two years, so it is reasonable to stop waiting.</p>
+</section>
+<section class="sec" id="check-these-first-a-two-minute-troubleshooting-list">
+  <h2>Check these first: a two-minute troubleshooting list</h2>
+<p>Most cases of YouTube dual subtitles not working fall into one of these buckets. Before you install anything else, rule out the problems a replacement extension would have too.</p>
+<ul>
+<li><b>Reload the YouTube tab after an extension update.</b> An extension attaches to the player when the page loads. A tab that stayed open through an update keeps running the old code until you refresh it.</li>
+<li><b>Turn captions on and confirm the video has a track.</b> Extensions translate a caption track that already exists; they do not turn speech into captions. If the CC button shows no track for the video, or the video is a live stream without captions, no extension can show a second line.</li>
+<li><b>Disable other subtitle extensions and ad blockers on YouTube.</b> Two extensions drawing into the same player area tend to break each other. Switch everything else off, reload, and add items back one at a time.</li>
+<li><b>Try a different video, then a different browser.</b> If the second line appears on one video but not another, the trigger is probably that video's caption track. If it fails everywhere, the cause is the extension or a change on YouTube's side.</li>
+<li><b>Check the "Updated" date and sort reviews by newest.</b> A tool updated within the last few months is likely alive. A tool with no update in a year and a wall of recent "not working" reviews is not worth more of your time.</li>
+<li><b>If it broke right after a Chrome update,</b> search the extension's reviews and issue tracker for that version before assuming the tool is gone for good. Browser changes are a common trigger, and a fix may be days away.</li>
+</ul>
+<p>If two or three of these bring the second line back, you never needed a new tool. If none of them does, and the update date is old, move on.</p>
+</section>
+<section class="sec" id="how-to-tell-whether-a-broken-extension-will-be-fixed">
+  <h2>How to tell whether a broken extension will be fixed</h2>
+<p>Four signals are enough to make the call:</p>
+<ol class="steps">
+<li><b>Last update date on the store listing.</b> Months, not years.</li>
+<li><b>Recent reviews.</b> Sort by newest and look for a run of "not working" reports from the last few weeks, not the overall star average.</li>
+<li><b>Developer activity.</b> A public repository, changelog, or support page that mentions current problems is a good sign; silence is not.</li>
+<li><b>Whether it interferes with YouTube's own captions.</b> If turning the extension off is the only way to get normal captions back, the tool's hooks are out of date.</li>
+</ol>
+<p>If the answers point to "no longer maintained", the options below are the realistic paths forward.</p>
+</section>
+<section class="sec" id="what-to-use-instead-compared-honestly">
+  <h2>What to use instead, compared honestly</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col"></th><th scope="col">YouTube built-in (Auto-translate, transcript)</th><th scope="col">Another maintained extension</th><th scope="col">yt-llm-subtitle</th></tr></thead>
+<tbody>
+<tr><th scope="row">Two lines at once</th><td>No — one translated line, or a transcript you read yourself</td><td>Usually yes (original plus translation)</td><td>Yes — original caption above, translation below, in one overlay</td></tr>
+<tr><th scope="row">Cost</th><td>Free</td><td>Varies: free tiers, paid subscriptions, or bring-your-own-key</td><td>Free with your own LLM key; otherwise prepaid credits, no subscription</td></tr>
+<tr><th scope="row">Setup</th><td>Nothing to install</td><td>Chrome extension on a computer</td><td>Chrome extension on a computer</td></tr>
+<tr><th scope="row">Captions required</th><td>Yes</td><td>Yes</td><td>Yes (creator captions or auto-generated)</td></tr>
+<tr><th scope="row">Study features</th><td>No</td><td>Some tools include word lookup, flashcards, or Anki export</td><td>No word lookup or flashcards</td></tr>
+<tr><th scope="row">Best for</th><td>A quick look, a phone, or a locked-down machine</td><td>Learners who want vocabulary and study tools</td><td>Viewers who want two clean lines and control over the translation</td></tr>
+</tbody></table></div>
+<h3 style="margin:22px 0 6px;font-size:18px">Option 1: YouTube's own tools (free, no install)</h3>
+<p><b>Auto-translate.</b> In the player, open Subtitles/CC, choose a language, and pick Auto-translate. It translates the selected track in place: you see the translation, not the original, so it does not give you two lines. For simply following a video, it is the fastest fix and it costs nothing.</p>
+<p><b>The transcript panel.</b> "Show transcript" in the video description gives you a timestamped text of the captions. Copy a section into your browser's page translation or a translation tab and you can read both languages side by side. It is not timed to playback and takes manual work, but it needs no extension — which makes it the practical route on a phone, on a work laptop, or on a video where every extension fails.</p>
+<h3 style="margin:22px 0 6px;font-size:18px">Option 2: another maintained dual-subtitle extension</h3>
+<p>There are plenty of choices, and they differ more than the store names suggest. Some are pure viewers that show two lines and nothing else. Others are learning suites that add word lookups, saved vocabulary, flashcards, or Anki export, often with a free tier and a paid plan. Use the four signals above — update date, newest reviews, developer activity, permissions — and decide whether you want a viewer or a study tool. Also read what the listing says about your API key or account data before installing.</p>
+<p>We do not list competitors' prices here because they change often and are easy to misread. Check the current store listing for whichever tool you are considering.</p>
+<h3 style="margin:22px 0 6px;font-size:18px">Option 3: yt-llm-subtitle (the extension we make)</h3>
+<p>yt-llm-subtitle is a desktop Chrome extension that translates YouTube captions with an LLM you control, and shows the original caption and the translation on screen at the same time.</p>
+<ul>
+<li><b>Two stacked lines.</b> In the default "Original + translation" display mode, the source caption sits on top and the translated line sits directly underneath it, inside one overlay box. You can also switch to "Translation only" or "Original only".</li>
+<li><b>Free if you bring your own key.</b> Connect any OpenAI-compatible provider with your own API key, and the extension itself costs nothing — you pay your LLM provider directly for what you use. Your key stays in the browser's extension storage and, in own-key mode, subtitle text is sent only to the endpoint you configured.</li>
+<li><b>No key? Prepaid credits, not a subscription.</b> You can top up credits and use a built-in translation service instead. As shown on the English page on December 24, 2026: $5 for 6,000 credits, or ₩1,000 for 1,000 credits. There is no monthly plan, and unused credits are refundable in full within 7 days of purchase.</li>
+<li><b>Built for watching with two lines.</b> Precise sync splits YouTube's long caption blocks into shorter, sentence-sized cues, and a sync offset lets you nudge the lines if they drift. Translation runs in batches, so you may see the original line alone for a moment before the translation for that batch arrives.</li>
+</ul>
+<p><b>What it does not do — so you can judge whether it fits:</b></p>
+<ul>
+<li>It only translates videos that already have a caption track (uploaded or auto-generated). It does not transcribe audio, so a video with no captions at all stays without subtitles.</li>
+<li>It is a Chrome extension for a computer. It does not run inside the YouTube app or mobile browsers.</li>
+<li>It is not a study suite. There is no word lookup, no vocabulary list, and no flashcards. If that is what you want, an Option 2 learning extension will serve you better.</li>
+<li>It shows the original caption plus a translation. Like every extension in this category, it cannot display two of YouTube's own official tracks at the same time, because the player exposes one track at a time.</li>
+</ul>
+<p>The Chrome Web Store listing we checked on December 24, 2026 showed version 1.9.3, updated December 21, 2026; the public repository's manifest reads version 1.9.6 on the same date.</p>
+</section>
+<section class="sec" id="how-to-switch-and-test-it-in-five-minutes">
+  <h2>How to switch and test it in five minutes</h2>
+<ol class="steps">
+<li>Install the extension from the <a href="https://chromewebstore.google.com/detail/lcnnjnpklglmiialealiahhmibmnjadf?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=alt_article_v1&amp;utm_content=alt_store_v1">Chrome Web Store listing</a>, or open the <a href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=alt_article_v1&amp;utm_content=alt_landing_v1">English install page</a> for the same link plus the setup details.</li>
+<li>Open a YouTube video that has captions and pause it.</li>
+<li>Open the extension panel, pick your languages, and connect your LLM key — or paste a credit license key from the <a href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=alt_article_v1&amp;utm_content=alt_buy_v1">credit top-up page</a> if you chose credits.</li>
+<li>Click <b>Run translation</b>, and leave Display mode on "Original + translation". The first translated lines should appear within seconds, starting from where you are in the video.</li>
+<li>For the full walkthrough — source language, display styles, sync, Shorts — follow the <a href="https://sovit79.github.io/yt-llm-subtitle/guide/youtube-dual-subtitles/">step-by-step guide to two lines on YouTube</a>. If you want to estimate credit use first, the <a href="https://sovit79.github.io/yt-llm-subtitle/guide/translate-youtube-subtitles-cost/">cost guide</a> and the <a href="https://sovit79.github.io/yt-llm-subtitle/calc/en/">credit calculator</a> have worked examples.</li>
+</ol>
+</section>
+<section class="sec" id="when-you-should-not-switch">
+  <h2>When you should not switch</h2>
+<p>A new extension is not always the answer.</p>
+<ul>
+<li><b>The quick checks fixed it.</b> If reloading the tab or turning off a second subtitle extension brought the line back, keep what you have.</li>
+<li><b>You want vocabulary tools.</b> Flashcards, word lookup, and Anki export are features of learning-oriented extensions, not of yt-llm-subtitle. Pick the tool that has what you actually use.</li>
+<li><b>You mostly watch on a phone.</b> Dual-subtitle overlays are a desktop-browser feature. The transcript panel is the realistic option on mobile.</li>
+<li><b>You want two official YouTube tracks at once.</b> No tool can do that; YouTube's player shows one track at a time.</li>
+<li><b>You do not want to handle an API key and do not want to pay for credits.</b> A free extension with a built-in free tier is a better fit than our BYOK-or-credits model.</li>
+</ul>
+</section>
+<section class="sec" id="faq">
+  <h2>FAQ</h2>
+  <details>
+    <summary>Did YouTube remove the dual subtitles extension?</summary>
+    <p>YouTube has not announced anything about a specific extension. The listing for the most-installed one, YouTube™ Dual Subtitles, simply has not been updated since November 29, 2024, and its recent reviews report that it stopped working. A future update is always possible, but there was none as of December 24, 2026.</p>
+  </details>
+  <details>
+    <summary>Can YouTube show two official subtitle tracks at the same time?</summary>
+    <p>No. The player allows one caption track at a time, and Auto-translate replaces it rather than adding a line. What every dual-subtitle extension does is show the original caption plus a translation.</p>
+  </details>
+  <details>
+    <summary>Is there a free way to get dual subtitles on YouTube?</summary>
+    <p>Yes. YouTube's Auto-translate and transcript panel cost nothing. Among extensions, yt-llm-subtitle is free if you connect your own LLM API key; without a key, credits start at $5 for 6,000 credits or ₩1,000 for 1,000 credits (as of December 24, 2026), with no subscription.</p>
+  </details>
+  <details>
+    <summary>Why do I see only the original line at first?</summary>
+    <p>Translation arrives in batches from your current playback position. Until the first batch comes back, "Original + translation" mode shows the original alone. Once a video has been translated, the result is cached for next time.</p>
+  </details>
+  <details>
+    <summary>Does it work on Shorts or live streams?</summary>
+    <p>The extension runs on YouTube watch pages, Shorts, and live pages, as long as the video has a caption track. On a small player the two lines take up more of the frame, so lower the font size or raise the subtitle box.</p>
+  </details>
+  <details>
+    <summary>What if the video has no captions at all?</summary>
+    <p>There is nothing to translate. Auto-generated captions count as a track; videos without any captions, or live streams without captions, cannot be translated by yt-llm-subtitle because it does not convert audio to text.</p>
+  </details>
+</section>
+<section class="sec" id="what-we-checked">
+  <h2>What we checked</h2>
+<p>The product and pricing statements in this guide were checked on December 24, 2026 against the live English page, the credit top-up page, the Chrome Web Store listing, and the extension's source code (manifest version 1.9.6 in the public repository). Store figures for YouTube™ Dual Subtitles were checked the same day: about 200,000 users, last updated November 29, 2024 (version 3.7.3), and a rating of about 2.2 out of 5 from roughly 1,360 ratings. Store ratings, prices, and listings change; re-check them before you rely on a number here.</p>
+<p>If your extension is not coming back, the <a href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=alt_article_v1&amp;utm_content=alt_landing_v1">English install page</a> is the simplest place to start with yt-llm-subtitle — free with your own LLM key, or prepaid credits with no subscription.</p>
+</section>
+
+<footer>
+  <p>yt-llm-subtitle — Chrome extension that translates a video’s own caption track with your LLM. This is an independent guide; product details were checked against version 1.9.6 in the public repository and the Chrome Web Store listing version 1.9.3 (updated December 21, 2026).</p>
+  <p>Links to the product pages carry <code>utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=alt_article_v1</code>; no third-party links appear on this page.</p>
+</footer>
+
+</div>
+</body>
+</html>
