@@ -895,6 +895,7 @@
       lastRenderKey = '';
       updateCreditInfo();
       setStatus(`캐시에서 불러왔습니다 · 자막 ${state.cues.length}줄`, 'ok');
+      setProgressText('');
       finishJob(jobId);
       return;
     }
@@ -1013,6 +1014,7 @@
     let failed = null;
     let next = 0;
 
+    if (progEl) progEl.classList.remove('err');
     setStatus(`번역 준비 중… 남은 ${pendingIdx.length}줄 · ${chunks.length}묶음${resumeNote}${priorityNote}`, 'busy');
     setProgressText(`AI 자막 번역 중… 0/${chunks.length}묶음 · 남은 ${pendingIdx.length}줄${priorityNote}`);
 
@@ -1150,6 +1152,7 @@
     applySubtitleStyle();
     updateCreditInfo();
     setStatus(`번역 완료 · 자막 ${cues.length}줄 (${sourceName} → ${targetName})`, 'ok');
+    setProgressText('');
     finishJob(jobId);
   }
 
