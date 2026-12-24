@@ -420,21 +420,69 @@
 
   const WEAK_END_RE = /(?:^|\s)(?:a|an|the|all|both|half|many|much|few|several|some|any|each|every|such|own|same|other|another|one|of|to|in|on|at|for|with|by|from|as|and|or|but|nor|so|yet|that|which|who|whom|whose|is|are|was|were|be|been|being|am|have|has|had|do|does|did|will|would|can|could|should|may|might|must|not|no|very|more|most|than|if|when|while|because|although|though|this|these|those|my|your|his|her|its|our|their|i|you|he|she|it|we|they|about|into|over|under|between|through|during|without|within|after|before|against|among|across|along|around|behind|below|beneath|beside|beyond|near|off|out|up|down)$/i;
 
+  const KO_ENDINGS = [
+    '습니다', '습니까', '입니다', '이에요', '예요', '이죠', '이지요', '이니까', '이면서', '이지만', '이란', '이라는',
+    '이었', '였', '했', '겠', '는데', '니까', '면서', '지만', '라고', '다고', '냐고', '자고', '더니', '거든', '거야',
+    '거예요', '건데', '건가', '건지', '잖아', '잖아요', '구나', '군요', '군', '네요', '네', '요', '다', '고', '면',
+    '며', '서', '야', '지', '죠', '냐', '자', '라', '까', '나', '게', '데', '듯', '만', '랑', '은', '는', '이', '가',
+    '을', '를', '에', '에서', '에게', '으로', '로', '와', '과', '도', '의', '한테', '보다', '처럼', '까지', '부터',
+    '하고', '이나', '나', '거나', '든지', '든가', '인', '할', '된', '될', '하는', '되는', '있는', '없는'
+  ].sort((a, b) => b.length - a.length);
+
+  /** True when the Korean text ends on a particle/verb ending that should not close a line. */
+  function endsWithKoParticle(text) {
+    const s = String(text || '').trim();
+    if (!s || !/[\uac00-\ud7af]$/.test(s)) return false;
+    for (const e of KO_ENDINGS) if (s.endsWith(e)) return true;
+    return false;
+  }
+
+  /** Best boundary position in a space-less Korean run: after a particle/ending, else after a word-sized chunk. */
+  function koBoundary(rest, lo, hi, target) {
+    let best = -1;
+    let bestScore = Infinity;
+    for (let p = lo; p <= hi; p++) {
+      const left = rest.slice(0, p);
+      if (!endsWithKoParticle(left)) continue;
+      const score = Math.abs(p - target);
+      if (score < bestScore) {
+        bestScore = score;
+        best = p;
+      }
+    }
+    if (best > lo && best < hi) return best;
+    // No particle inside the window: cut at a word-sized chunk near the target
+    // (Korean words are ~2-4 syllables; never mid-syllable).
+    return Math.max(lo, Math.min(hi, target));
+  }
+
   /** Greedily split text into chunks near maxChars at clauses or strong word boundaries. */
   function splitTextByLength(text, maxChars) {
     let rest = String(text || '').trim();
     const out = [];
-    const limit = Math.max(24, Math.floor(maxChars || 80));
-    const softMax = Math.max(limit + 10, Math.round(limit * 1.3));
+    const limit = Math.max(12, Math.floor(maxChars || 80));
+    const softMax = Math.max(limit + 6, Math.round(limit * 1.3));
     let guard = 0;
-    while (rest.length > softMax && guard++ < 40) {
-      const minCut = Math.max(12, Math.floor(limit * 0.35));
+    while (rest.length > softMax && guard++ < 60) {
+      const minCut = Math.max(6, Math.floor(limit * 0.35));
       const hardMax = Math.min(rest.length - 1, Math.max(minCut + 1, Math.round(limit * 1.6)));
       let cut = -1;
       let bestScore = Infinity;
-      // Prefer clause punctuation (up to 1.45x the target length).
-      const re = /[,;:、；：]\s*|，\s*|--\s+|\s[—–]\s+/g;
+      // 1) Strongest: sentence end (. ! ? … 。 ！ ？) inside the window.
+      const sentRe = /[.!?…。！？]+["'”’)\]]*\s*/g;
       let m;
+      while ((m = sentRe.exec(rest))) {
+        const end = m.index + m[0].length;
+        if (end < minCut) continue;
+        if (end > hardMax) break;
+        const score = Math.abs(end - limit) * 0.2 - limit * 0.9;
+        if (score < bestScore) {
+          bestScore = score;
+          cut = end;
+        }
+      }
+      // 2) Clause punctuation (comma, semicolon, colon, dash).
+      const re = /[,;:、；：]\s*|，\s*|--\s+|\s[—–]\s+/g;
       while ((m = re.exec(rest))) {
         const end = m.index + m[0].length;
         if (end < minCut) continue;
@@ -445,7 +493,7 @@
           cut = end;
         }
       }
-      // Then word boundaries; strongly avoid ending a chunk on a function word.
+      // 3) Word boundaries (spaces); strongly avoid ending a chunk on a function word.
       for (let pos = rest.indexOf(' ', minCut); pos !== -1 && pos <= hardMax; pos = rest.indexOf(' ', pos + 1)) {
         const boundary = pos + 1;
         if (boundary >= hardMax) break;
@@ -458,14 +506,30 @@
           cut = boundary;
         }
       }
-      if (cut < minCut || cut <= 0 || cut >= rest.length) cut = Math.min(limit, rest.length - 1);
+      if (cut < minCut || cut <= 0 || cut >= rest.length) {
+        // 4) Space-less Korean run: cut after a particle/ending (word boundary), never mid-word.
+        const koLo = Math.max(2, minCut);
+        const koHi = Math.max(koLo + 1, Math.min(hardMax, rest.length - 1));
+        const koTarget = Math.max(koLo, Math.min(koHi, limit));
+        cut = koBoundary(rest, koLo, koHi, koTarget);
+      }
       const piece = rest.slice(0, cut).trim();
       if (piece) out.push(piece);
       const next = rest.slice(cut).trim();
       if (!next || next === rest) break;
       rest = next;
     }
-    if (rest) out.push(rest);
+    if (rest) {
+      const CJK_EDGE_RE = /[\u3000-\u30ff\u3400-\u9fff\uac00-\ud7af]$/;
+      const last = out[out.length - 1];
+      if (last && rest.length < 6) {
+        // Avoid a flash-length fragment at the end of a row.
+        if (CJK_EDGE_RE.test(last)) out[out.length - 1] = last + rest;
+        else out[out.length - 1] = last + ' ' + rest;
+      } else {
+        out.push(rest);
+      }
+    }
     return out;
   }
 
@@ -490,7 +554,9 @@
       let pieces = splitSentenceText(text);
       if (dur > 2500 && pieces.length) {
         const totalLen = pieces.reduce((a, p) => a + p.length, 0);
-        const targetChars = Math.min(160, Math.max(42, Math.round((totalLen * 4800) / dur)));
+        // Keep each cue short enough to read before it changes: aim for a
+        // ~3 s slice of the row, clamped to 16–48 chars.
+        const targetChars = Math.min(48, Math.max(16, Math.round((totalLen * 3000) / dur)));
         const next = [];
         for (const p of pieces) next.push(...splitTextByLength(p, targetChars));
         pieces = next;
@@ -518,6 +584,155 @@
       }
     }
     return out;
+  }
+
+  function displayWeights(text) {
+    return Math.max(2, String(text || '').replace(/[\s\p{P}\p{S}]/gu, '').length || 1);
+  }
+
+  /** Split a long sentence into display pieces no longer than maxChars (word/clause aware). */
+  function splitDisplayPieces(sentence, maxChars) {
+    const s = String(sentence || '').trim();
+    const limit = Math.max(12, Math.floor(Number(maxChars) || 48));
+    if (!s || s.length <= limit) return s ? [s] : [];
+    return splitTextByLength(s, limit);
+  }
+
+  /** Split `text` into pieces.length parts with lengths proportional to weights,
+   *  cutting near clause punctuation / spaces when available. */
+  function splitProportional(text, weights) {
+    const s = String(text || '').trim();
+    const n = Array.isArray(weights) ? weights.length : 0;
+    if (n <= 1) return [s];
+    if (!s) return new Array(n).fill('');
+    const sum = weights.reduce((a, b) => a + b, 0) || 1;
+    const out = [];
+    let pos = 0;
+    let cum = 0;
+    for (let i = 0; i < n - 1; i++) {
+      cum += weights[i];
+      const target = Math.max(pos + 1, Math.min(s.length - 1, Math.round((s.length * cum) / sum)));
+      const pieceLen = Math.max(2, Math.round((s.length * weights[i]) / sum));
+      const lo = Math.max(pos + 1, target - Math.max(2, Math.round(pieceLen * 0.45)));
+      const hi = Math.min(s.length - 1, target + Math.max(2, Math.round(pieceLen * 0.45)));
+      let best = -1;
+      let bestScore = Infinity;
+      for (let p = lo; p <= hi; p++) {
+        const ch = s[p - 1];
+        if (!/[\s,;:、；：，.!?。！？…]/.test(ch)) continue;
+        const score = Math.abs(p - target) - (ch === ' ' ? 0 : 3);
+        if (score < bestScore) {
+          bestScore = score;
+          best = p;
+        }
+      }
+      const cut = best > pos && best < s.length ? best : target;
+      out.push(s.slice(pos, cut).trim());
+      pos = cut;
+    }
+    out.push(s.slice(pos).trim());
+    return out;
+  }
+
+  /**
+   * Split the original line into sentence units for sync snapping. CJK
+   * originals often have no sentence punctuation — YouTube panel rows join
+   * spoken phrases with spaces — so fall back to space-separated phrases,
+   * then to display-sized pieces. Returns [] when there is no usable split.
+   */
+  function splitOrigSentencesForSync(text, limit) {
+    const s = String(text || '').trim();
+    if (!s) return [];
+    const sents = splitSentenceText(s);
+    if (sents.length > 1) return sents;
+    if (!s || s.length <= 1) return [];
+    const hasSpace = /\s/.test(s);
+    const hasCJK = /[\u1100-\u11ff\u2e80-\u9fff\uff00-\uffef]/.test(s);
+    if (hasSpace && (hasCJK || s.length > Math.max(12, limit || 48))) {
+      const phrases = s.split(/\s+/).filter(Boolean);
+      if (phrases.length > 1) return phrases;
+    }
+    return [];
+  }
+
+  /**
+   * Build a sentence-by-sentence display plan for one cue so a translated cue
+   * that holds several sentences is shown one sentence at a time ("말하는 대로"),
+   * timed inside the cue's [start, end] proportionally. When the original
+   * line splits into the same number of sentences, time boundaries snap to
+   * original-sentence weights (speech length tracks the original, not the
+   * translation). No LLM re-translation: works on cached translations too.
+   */
+  function buildDisplayPlan(cue, tr, maxChars) {
+    const start = Number(cue && cue.start);
+    const end = Number(cue && cue.end);
+    const o = String((cue && cue.text) || '').trim();
+    const t = String(tr || '').trim();
+    const base = { start, end, count: 1, bounds: [start, end], orig: [o], trans: [t] };
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return base;
+    const limit = Math.max(12, Math.floor(Number(maxChars) || 48));
+    let origPieces;
+    let transPieces;
+    let weights;
+    if (t) {
+      transPieces = [];
+      for (const sent of splitSentenceText(t)) transPieces.push(...splitDisplayPieces(sent, limit));
+      const origSents0 = splitOrigSentencesForSync(o, limit);
+      if (transPieces.length <= 1 && origSents0.length > 1) {
+        // Single unpunctuated translation of a multi-phrase original (common
+        // for CJK rows): cut the translation into the original phrase count
+        // proportionally, at word boundaries where available.
+        const w0 = origSents0.map(displayWeights);
+        transPieces = splitProportional(t, w0).filter((p) => p);
+      }
+      if (transPieces.length <= 1) return base;
+      weights = transPieces.map(displayWeights);
+      origPieces = splitProportional(o, weights);
+    } else {
+      origPieces = [];
+      for (const sent of splitSentenceText(o)) origPieces.push(...splitDisplayPieces(sent, limit));
+      if (origPieces.length <= 1) return base;
+      weights = origPieces.map(displayWeights);
+      transPieces = origPieces.map(() => '');
+    }
+    // Snap time boundaries to the original sentences when counts match:
+    // speech duration tracks the original wording, which is closer to real
+    // utterance timing than the (often longer) translation.
+    const origSents = splitOrigSentencesForSync(o, limit);
+    if (origSents.length === weights.length && weights.length > 1) {
+      weights = origSents.map(displayWeights);
+    }
+    const sum = weights.reduce((a, b) => a + b, 0) || 1;
+    const dur = end - start;
+    const n = weights.length;
+    const bounds = [start];
+    let acc = 0;
+    for (let i = 0; i < n - 1; i++) {
+      acc += weights[i];
+      let b = Math.round(start + (dur * acc) / sum);
+      if (b <= bounds[i]) b = bounds[i] + 1;
+      if (b >= end) b = end - 1;
+      bounds.push(b);
+    }
+    bounds.push(end);
+    return { start, end, count: n, bounds, orig: origPieces, trans: transPieces };
+  }
+
+  /** Pick the display slice for time tMs from a plan made by buildDisplayPlan. */
+  function displaySliceAt(plan, tMs) {
+    if (!plan || plan.count <= 1) {
+      return { index: 0, o: (plan && plan.orig && plan.orig[0]) || '', tr: (plan && plan.trans && plan.trans[0]) || '' };
+    }
+    const t = Number(tMs);
+    let idx = plan.count - 1;
+    for (let i = 0; i < plan.count; i++) {
+      if (t < plan.bounds[i + 1]) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx < 0) idx = 0;
+    return { index: idx, o: plan.orig[idx] || '', tr: plan.trans[idx] || '' };
   }
 
   const STYLE_PROMPTS = {
@@ -789,6 +1004,8 @@
     buildChunkPlan,
     splitSentenceText,
     refineCuesForSync,
+    buildDisplayPlan,
+    displaySliceAt,
     buildMessages,
     isTrustedCaptionUrl,
     pickTranscriptUiLang,

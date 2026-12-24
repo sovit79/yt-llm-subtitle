@@ -459,6 +459,88 @@ assert.equal(refinedLong.map((c) => c.text).join(' ').replace(/\s+/g, ' '), long
 const shortCue = [{ start: 0, end: 2500, text: 'One short line.' }];
 assert.deepEqual(L.refineCuesForSync(shortCue), shortCue);
 assert.deepEqual(L.refineCuesForSync([]), []);
+// v1.9.5 short cuts: long CJK rows are split into short, readable cues
+const koRow = [
+  {
+    start: 0,
+    end: 6200,
+    text: '그가 산업을 독점해 나라를 부유하게 만들 만큼 큰 부자가 바로 그 사람이군. 수완이 좋네, 나이가 몇이지'
+  }
+];
+const refinedKo = L.refineCuesForSync(koRow);
+assert.ok(refinedKo.length >= 3, 'long Korean row is cut into short cues');
+assert.equal(refinedKo[0].start, 0);
+assert.equal(refinedKo[refinedKo.length - 1].end, 6200);
+for (const c of refinedKo) {
+  assert.ok(c.text.length <= 32, 'refined cue stays short: ' + c.text.length);
+  assert.ok(c.end - c.start >= 800, 'no flash-length cue');
+}
+for (let i = 1; i < refinedKo.length; i++) assert.equal(refinedKo[i].start, refinedKo[i - 1].end);
+const zhRow = [{ start: 0, end: 7000, text: '他壟斷產業使國家富裕的富豪就是那個人。手腕真好，年齡是多少呢' }];
+const refinedZh = L.refineCuesForSync(zhRow);
+assert.ok(refinedZh.length >= 2, 'Chinese row with sentence break is split even without spaces');
+assert.equal(refinedZh[0].start, 0);
+assert.equal(refinedZh[refinedZh.length - 1].end, 7000);
+assert.equal(refinedZh.map((c) => c.text).join(''), zhRow[0].text);
+for (const c of refinedZh) assert.ok(c.text.length <= 32, 'Chinese cue stays short: ' + c.text.length);
+
+// --- v1.9.5 sentence-by-sentence display of bundled translations -------------
+const dCue = { start: 1000, end: 7000, text: '첫 문장입니다. 두 번째 문장이에요. 세 번째입니다.' };
+const dPlan = L.buildDisplayPlan(dCue, 'First sentence. Second one here. Third sentence.');
+assert.equal(dPlan.count, 3, 'three-sentence translation becomes three display slices');
+assert.equal(dPlan.bounds[0], 1000);
+assert.equal(dPlan.bounds[dPlan.count], 7000);
+assert.ok(dPlan.bounds[1] > 1000 && dPlan.bounds[1] < dPlan.bounds[2] && dPlan.bounds[2] < 7000);
+assert.equal(L.displaySliceAt(dPlan, 1100).tr, 'First sentence.');
+assert.equal(L.displaySliceAt(dPlan, 4500).tr, 'Second one here.');
+assert.equal(L.displaySliceAt(dPlan, 6900).tr, 'Third sentence.');
+assert.equal(L.displaySliceAt(dPlan, 1100).index, 0);
+assert.equal(L.displaySliceAt(dPlan, 6900).index, 2);
+// original source line is cut proportionally to the translated sentence weights
+const dOrigJoined = dPlan.orig.join(' ').replace(/\s+/g, '');
+assert.equal(dOrigJoined, dCue.text.replace(/\s+/g, ''));
+// a single-sentence translation is left intact
+const onePlan = L.buildDisplayPlan({ start: 0, end: 3000, text: '來源一行。' }, '한 문장만 있습니다.');
+assert.equal(onePlan.count, 1);
+assert.equal(L.displaySliceAt(onePlan, 1500).tr, '한 문장만 있습니다.');
+// no translation yet: original sentences are split for display
+const oPlan = L.buildDisplayPlan({ start: 0, end: 6000, text: 'First line. Second line here.' }, '');
+assert.equal(oPlan.count, 2);
+assert.equal(L.displaySliceAt(oPlan, 500).o, 'First line.');
+assert.equal(L.displaySliceAt(oPlan, 5900).o, 'Second line here.');
+assert.equal(L.displaySliceAt(oPlan, 5900).tr, '');
+
+// --- v1.9.6 display-time snap to original sentence weights --------------------
+// CJK original with space-separated phrases (no sentence punctuation):
+// original phrase weights 4:10:4 decide the boundaries, not the KO lengths.
+const snapCue = { start: 209830, end: 218700, text: '刚满十九 空地凭空钻出个大活人 毫无征兆' };
+const snapPlan = L.buildDisplayPlan(snapCue, '막 열아홉이 됐지. 빈터에서 갑자기 사람이 튀어나왔어. 예고도 없이', 48);
+assert.equal(snapPlan.count, 3);
+assert.deepEqual(snapPlan.bounds, [209830, 211801, 216729, 218700], 'boundaries follow original 4:10:4 weights');
+assert.deepEqual(snapPlan.orig, ['刚满十九', '空地凭空钻出个大活人', '毫无征兆']);
+assert.equal(L.displaySliceAt(snapPlan, 211000).tr, '막 열아홉이 됐지.');
+assert.equal(L.displaySliceAt(snapPlan, 213000).tr, '빈터에서 갑자기 사람이 튀어나왔어.');
+assert.equal(L.displaySliceAt(snapPlan, 218000).tr, '예고도 없이');
+// sentence-count mismatch falls back to translation weights (bounds unchanged)
+const misPlan = L.buildDisplayPlan(
+  { start: 0, end: 9000, text: '第一个句子。第二个比较长的句子在这里。' },
+  '첫 문장. 둘째 문장 여기. 셋째 문장.',
+  48
+);
+assert.equal(misPlan.count, 3);
+assert.deepEqual(misPlan.bounds, [0, 2077, 6231, 9000], 'count mismatch keeps translation-weight bounds');
+// single unpunctuated translation of a multi-phrase original is cut to match
+const cutPlan = L.buildDisplayPlan(
+  { start: 209830, end: 218700, text: '刚满十九 空地凭空钻出个大活人 毫无征兆' },
+  '막 열아홉이요 빈 땅에서 큰 사람이 툭 튀어나왔어 아무 징조도 없이',
+  48
+);
+assert.equal(cutPlan.count, 3, 'unpunctuated translation is cut to the original phrase count');
+assert.deepEqual(cutPlan.orig, ['刚满十九', '空地凭空钻出个大活人', '毫无征兆']);
+assert.deepEqual(cutPlan.trans, ['막 열아홉이요', '빈 땅에서 큰 사람이 툭 튀어나왔어', '아무 징조도 없이']);
+assert.equal(L.displaySliceAt(cutPlan, 211500).index, 0);
+assert.equal(L.displaySliceAt(cutPlan, 213000).index, 1);
+assert.equal(L.displaySliceAt(cutPlan, 218000).index, 2);
 
 // --- manifest sanity --------------------------------------------------------
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));

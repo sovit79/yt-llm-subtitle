@@ -153,6 +153,8 @@
     styleCustom: '',
     displayMode: 'both',
     fontSize: 26,
+    subWidth: 0,
+    maxChars: 48,
     bottomPos: 8,
     bgOpacity: 62,
     syncMs: 0,
@@ -190,7 +192,7 @@
   };
 
   const CACHE_KEY = 'ytSubCache';
-  const CACHE_SCHEMA = 'v5';
+  const CACHE_SCHEMA = 'v6';
   const PARTIAL_KEY = 'ytSubPartial';
   const SETTINGS_KEY = 'ytSubSettings';
   const MAX_CACHE_ENTRIES = 12;
@@ -231,6 +233,7 @@
   let lastRenderKey = '';
   let lastSyncPreview = '';
   let lastRect = { l: -1, t: -1, w: -1, h: -1 };
+  let lastSubW = -1;
   let lastPlaying = null;
   let hermesCatalog = { providers: [] };
   let progEl = null;
@@ -266,6 +269,8 @@
     s.styleCustom = String(s.styleCustom || '').trim().slice(0, 300);
     if (!['both', 'translated', 'original'].includes(s.displayMode)) s.displayMode = 'both';
     s.fontSize = clampNum(s.fontSize, 14, 56, DEFAULTS.fontSize);
+    s.subWidth = clampNum(s.subWidth, 0, 100, DEFAULTS.subWidth);
+    s.maxChars = clampNum(s.maxChars, 16, 80, DEFAULTS.maxChars);
     s.bottomPos = clampNum(s.bottomPos, 0, 60, DEFAULTS.bottomPos);
     s.bgOpacity = clampNum(s.bgOpacity, 0, 100, DEFAULTS.bgOpacity);
     s.syncMs = clampNum(s.syncMs, -5000, 5000, DEFAULTS.syncMs);
@@ -1267,12 +1272,34 @@
     .sol-row code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 11px; padding: 6px 7px; border-radius: 7px; background: rgba(8, 14, 27, 0.72); color: #dce9ff; border: 1px solid rgba(140, 170, 230, 0.18); user-select: all; }
     .sol-row .ghost { flex: 0 0 auto; padding: 7px 9px; font-size: 12px; }
     .donate-note { margin: 7px 0 0; color: #91a4c4; font-size: 11px; line-height: 1.45; word-break: keep-all; }
+    .credit-steps {
+      margin: 2px 0 10px; padding: 11px 11px 10px; border-radius: 12px;
+      border: 1px solid rgba(255, 196, 92, 0.30); background: rgba(255, 176, 64, 0.07);
+    }
+    .credit-step { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: #e2e9f7; line-height: 1.5; margin-bottom: 7px; word-break: keep-all; }
+    .credit-step .n {
+      flex: none; width: 19px; height: 19px; border-radius: 50%; margin-top: 1px;
+      display: grid; place-items: center; background: #ffc45c; color: #241505;
+      font: 800 11px/1 "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+    }
+    .buybtn {
+      display: block; text-align: center; margin-top: 9px; padding: 11px 12px; border-radius: 10px;
+      background: linear-gradient(180deg, #ffb03c, #f08a1e); color: #241505;
+      font: 800 13.5px/1.2 "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+      text-decoration: none; box-shadow: 0 6px 16px rgba(240, 138, 30, 0.25);
+    }
+    .buybtn:hover { filter: brightness(1.06); }
     .actions {
       position: sticky; bottom: 0; z-index: 2;
-      display: flex; gap: 8px; margin: 10px -16px 0; padding: 12px 16px 14px;
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 10px -16px 0; padding: 12px 16px 10px;
       border-top: 1px solid var(--line);
       background: linear-gradient(180deg, rgba(11, 17, 31, 0.86), rgba(11, 17, 31, 0.99) 42%);
       backdrop-filter: blur(8px);
+    }
+    .actions .ver {
+      flex: 0 0 100%; text-align: center; margin-top: 2px;
+      color: #8fa3c4; font: 600 11px/1.2 "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+      letter-spacing: 0.03em; user-select: text;
     }
     .primary {
       flex: 1; height: 42px; border-radius: 12px; border: 1px solid rgba(126, 176, 255, 0.65);
@@ -1299,7 +1326,8 @@
     }
     .layer { position: absolute; inset: 0; pointer-events: none; }
     .subs {
-      position: absolute; left: 2.5%; right: 2.5%; bottom: var(--bottom, 8%);
+      position: absolute; left: 50%; transform: translateX(-50%); width: var(--subw, 95%);
+      bottom: var(--bottom, 8%);
       display: flex; justify-content: center; text-align: center; pointer-events: none;
     }
     .sub-box { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 100%; }
@@ -1405,30 +1433,39 @@
           <span id="statusText">준비 중…</span>
         </div>
         <section>
-          <h4>LLM 연결</h4>
-          <label class="field">LLM 선택
+          <h4 id="llmSectionTitle">LLM 연결</h4>
+          <label class="field"><span id="providerLabel">LLM 선택</span>
             <select id="providerSelect"><option value="custom">직접 입력 (커스텀)</option></select>
           </label>
-          <div class="provedit">
+          <div class="provedit" id="presetEdit">
             <button id="savePresetBtn" class="mini stretch" type="button">＋ 현재 설정을 내 LLM으로 저장</button>
             <button id="deletePresetBtn" class="mini danger" type="button" hidden>삭제</button>
           </div>
           <p class="hint" id="providerHint">LLM을 고르면 API 주소와 기본 모델이 채워집니다. 직접 입력 후 내 LLM으로 저장할 수도 있습니다.</p>
-          <label class="field">API 주소 (OpenAI 호환)
-            <input id="apiUrl" type="url" spellcheck="false" autocomplete="off" placeholder="https://api.openai.com/v1">
-          </label>
-          <p class="hint">…/v1 까지 넣으면 /chat/completions가 붙습니다. 전체 경로를 넣어도 됩니다.</p>
-          <label class="field">모델
-            <input id="model" type="text" list="modelList" spellcheck="false" autocomplete="off" placeholder="gpt-4o-mini, deepseek-chat 등">
-            <datalist id="modelList"></datalist>
-          </label>
-          <label class="field">API 키
+          <div id="techFields">
+            <label class="field">API 주소 (OpenAI 호환)
+              <input id="apiUrl" type="url" spellcheck="false" autocomplete="off" placeholder="https://api.openai.com/v1">
+            </label>
+            <p class="hint">…/v1 까지 넣으면 /chat/completions가 붙습니다. 전체 경로를 넣어도 됩니다.</p>
+            <label class="field">모델
+              <input id="model" type="text" list="modelList" spellcheck="false" autocomplete="off" placeholder="gpt-4o-mini, deepseek-chat 등">
+              <datalist id="modelList"></datalist>
+            </label>
+          </div>
+          <div class="credit-steps" id="creditSteps" hidden>
+            <div class="credit-step"><span class="n">1</span><span>크레딧 충전 페이지에서 원하는 금액을 결제합니다.</span></div>
+            <div class="credit-step"><span class="n">2</span><span>결제 후 화면에 나오는 라이선스 키(ytk_…)를 복사해 아래 칸에 붙여넣습니다.</span></div>
+            <div class="credit-step"><span class="n">3</span><span>영상에서 “번역 다시 실행”을 누르면 바로 번역이 시작됩니다.</span></div>
+            <a id="buyLink2" class="buybtn" href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy" target="_blank" rel="noopener">크레딧 충전 페이지 열기 →</a>
+            <p class="hint" style="margin:8px 0 0">비용 감각: 1시간 ≈ 11크레딧 · ₩1,000 ≈ 약 10시간 · ₩3,000(3,200크레딧) ≈ 약 30시간</p>
+          </div>
+          <label class="field"><span id="apiKeyLabel">API 키</span>
             <div class="keyrow">
               <input id="apiKey" type="password" spellcheck="false" autocomplete="off" placeholder="sk-...">
               <button id="keyToggle" class="mini" type="button">보기</button>
             </div>
           </label>
-          <p class="hint">키는 이 브라우저의 확장 저장소에만 보관됩니다.</p>
+          <p class="hint" id="keyHint">키는 이 브라우저의 확장 저장소에만 보관됩니다.</p>
         </section>
         <section>
           <h4>언어 · 스타일</h4>
@@ -1459,6 +1496,16 @@
             <input id="fontSize" type="range" min="14" max="56" step="1">
           </div>
           <div class="range">
+            <div class="rlab"><span>자막 최대 너비</span><b id="subWidthVal">영상 폭에 맞춤</b></div>
+            <input id="subWidth" type="range" min="0" max="100" step="5">
+          </div>
+          <p class="hint">0이면 영상 폭에 맞추고, 오른쪽으로 끌면 자막이 영상 프레임 밖 화면 폭까지 넓어집니다.</p>
+          <div class="range">
+            <div class="rlab"><span>한 줄 최대 글자 수</span><b id="maxCharsVal">48자</b></div>
+            <input id="maxChars" type="range" min="16" max="80" step="4">
+          </div>
+          <p class="hint">짧게 자를수록 자막이 자주 바뀌고, 길게 하면 한 줄이 오래 남아 읽기 편합니다.</p>
+          <div class="range">
             <div class="rlab"><span>아래에서 띄운 위치</span><b id="bottomPosVal">8%</b></div>
             <input id="bottomPos" type="range" min="0" max="60" step="1">
           </div>
@@ -1476,9 +1523,9 @@
           <label class="check"><input id="enabled" type="checkbox"> 자막 표시 (끄면 번역 자막을 영상에서 숨김)</label>
           <label class="check"><input id="autoRun" type="checkbox"> 영상 열면 자동으로 번역</label>
         </section>
-        <div class="donate" aria-label="크레딧 충전">
+        <div class="donate" aria-label="크레딧 충전" id="creditCard">
           <div class="donate-title">⚡ 내 API 키 없이 쓰기 — 크레딧 충전</div>
-          <p class="donate-desc">크레딧을 충전하면 이 확장에서 바로 번역됩니다. LLM 선택에서 <b>AI 자막 크레딧 서버</b>를 고르고 라이선스 키를 붙여넣으세요.<br>비용 감각: 1시간 ≈ 11크레딧 · ₩1,000 ≈ 약 90시간 · ₩3,000(3,200크레딧) ≈ 약 300시간(한 달 분량)</p>
+          <p class="donate-desc">크레딧을 충전하면 이 확장에서 바로 번역됩니다. LLM 선택에서 <b>AI 자막 크레딧 서버</b>를 고르고 라이선스 키를 붙여넣으세요.<br>비용 감각: 1시간 ≈ 11크레딧 · ₩1,000 ≈ 약 10시간 · ₩3,000(3,200크레딧) ≈ 약 30시간</p>
           <div class="sol-row">
             <a id="buyLink" href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy" target="_blank" rel="noopener" style="color:#ffd493;font-weight:700;font-size:12.5px;text-decoration:none;">크레딧 충전 페이지 열기 →</a>
           </div>
@@ -1497,6 +1544,7 @@
         <div class="actions">
           <button id="runBtn" class="primary" type="button">번역 다시 실행</button>
           <button id="clearCacheBtn" class="ghost" type="button">캐시 삭제</button>
+          <div class="ver" id="versionLine"></div>
         </div>
       </div>
     `;
@@ -1568,6 +1616,13 @@
     syncPanelFromSettings();
     applySubtitleStyle();
     try {
+      const verEl = q('#versionLine');
+      const mv = chrome.runtime && chrome.runtime.getManifest ? chrome.runtime.getManifest().version : '';
+      if (verEl && mv) verEl.textContent = `v${mv}`;
+    } catch (e) {
+      /* ignore */
+    }
+    try {
       if (globalThis.YTSubI18n) YTSubI18n.localizeDom(panelShadow);
     } catch (e) {
       /* ignore */
@@ -1591,6 +1646,8 @@
     q('#autoRun').checked = !!settings.autoRun;
     q('#enabled').checked = !!settings.enabled;
     q('#fontSize').value = settings.fontSize;
+    q('#subWidth').value = settings.subWidth;
+    q('#maxChars').value = settings.maxChars;
     q('#bottomPos').value = settings.bottomPos;
     q('#bgOpacity').value = settings.bgOpacity;
     q('#syncMs').value = settings.syncMs;
@@ -1741,7 +1798,9 @@
     }
     const hint = q('#providerHint');
     if (hint) {
-      if (p) {
+      if (isCreditMode()) {
+        hint.textContent = trDyn('AI 자막 크레딧 서버를 사용 중입니다. 라이선스 키만 붙여넣으면 바로 번역됩니다.');
+      } else if (p) {
         const keyNote = p.keyEnv
           ? `API 키는 .env의 ${p.keyEnv} 값.`
           : p.keyHint
@@ -1756,8 +1815,37 @@
       } else if (sp) {
         hint.textContent = `내 프리셋 “${sp.name}” 사용 중. 모델·키를 수정하고 저장하면 업데이트됩니다.`;
       } else {
-        hint.textContent = 'LLM을 고르면 API 주소와 기본 모델이 채워집니다. 직접 입력 후 내 LLM으로 저장할 수도 있습니다.';
+        hint.textContent = trDyn('LLM을 고르면 API 주소와 기본 모델이 채워집니다. 직접 입력 후 내 LLM으로 저장할 수도 있습니다.');
       }
+    }
+    // Paid credit-server mode: hide technical API URL / model fields and the
+    // preset editor; show plain 1-2-3 steps with a big top-up button instead.
+    const credit = isCreditMode();
+    const tech = q('#techFields');
+    if (tech) tech.hidden = credit;
+    const presetEdit = q('#presetEdit');
+    if (presetEdit) presetEdit.hidden = credit;
+    const steps = q('#creditSteps');
+    if (steps) steps.hidden = !credit;
+    const creditCard = q('#creditCard');
+    if (creditCard) creditCard.hidden = credit;
+    const secTitle = q('#llmSectionTitle');
+    if (secTitle) secTitle.textContent = credit ? trDyn('번역 이용 방법') : trDyn('LLM 연결');
+    const provLabel = q('#providerLabel');
+    if (provLabel) provLabel.textContent = credit ? trDyn('이용 방법') : trDyn('LLM 선택');
+    const keyLabel = q('#apiKeyLabel');
+    if (keyLabel) keyLabel.textContent = credit ? trDyn('라이선스 키') : trDyn('API 키');
+    const ak = q('#apiKey');
+    if (ak) {
+      ak.placeholder = credit
+        ? trDyn('ytk_로 시작하는 라이선스 키를 붙여넣으세요')
+        : 'sk-...';
+    }
+    const kh = q('#keyHint');
+    if (kh) {
+      kh.textContent = credit
+        ? trDyn('라이선스 키는 이 브라우저에만 저장되며, 크레딧 충전·잔액 확인에 쓰입니다.')
+        : trDyn('키는 이 브라우저의 확장 저장소에만 보관됩니다.');
     }
   }
 
@@ -1826,7 +1914,12 @@
     updateCreditInfo();
     refreshCreditBalance(true);
     if (state.videoId) {
-      setStatus('LLM 선택을 바꿨습니다. 모델·API 키를 확인하고 “번역 다시 실행”을 누르세요.', 'idle');
+      setStatus(
+        isCreditMode()
+          ? '크레딧 충전을 쓰도록 선택했습니다. 충전 후 받은 라이선스 키를 붙여넣고 “번역 다시 실행”을 누르세요.'
+          : 'LLM 선택을 바꿨습니다. 모델·API 키를 확인하고 “번역 다시 실행”을 누르세요.',
+        'idle'
+      );
     }
   }
 
@@ -1902,8 +1995,15 @@
     setStatus(`내 프리셋 “${sp.name}” 삭제했습니다.`, 'idle');
   }
 
+  function subWidthLabel() {
+    const v = settings.subWidth;
+    return v > 0 ? trDyn(`화면의 ${v}%`) : trDyn('영상 폭에 맞춤');
+  }
+
   function updateRangeLabels() {
     q('#fontSizeVal').textContent = `${settings.fontSize}px`;
+    q('#subWidthVal').textContent = subWidthLabel();
+    q('#maxCharsVal').textContent = trDyn(`${settings.maxChars}자`);
     q('#bottomPosVal').textContent = `${settings.bottomPos}%`;
     q('#bgOpacityVal').textContent = `${settings.bgOpacity}%`;
     q('#syncMsVal').textContent = `${(settings.syncMs / 1000).toFixed(1)}초`;
@@ -2020,6 +2120,19 @@
       updateRangeLabels();
       applySubtitleStyle();
     });
+    q('#subWidth').addEventListener('input', (e) => {
+      settings.subWidth = clampNum(e.target.value, 0, 100, DEFAULTS.subWidth);
+      saveSettings();
+      updateRangeLabels();
+      layout();
+    });
+    q('#maxChars').addEventListener('input', (e) => {
+      settings.maxChars = clampNum(e.target.value, 16, 80, DEFAULTS.maxChars);
+      saveSettings();
+      updateRangeLabels();
+      // Re-split the current cues for display only: no re-translation needed.
+      lastRenderKey = '';
+    });
     q('#bottomPos').addEventListener('input', (e) => {
       settings.bottomPos = clampNum(e.target.value, 0, 60, DEFAULTS.bottomPos);
       saveSettings();
@@ -2069,6 +2182,20 @@
       if (sc) settings.styleCustom = String(sc.value || '').trim().slice(0, 300);
       if (settings.providerId) saveActiveProviderState();
       saveSettings();
+      if (isCreditMode()) {
+        const k = String(settings.apiKey || '').trim();
+        const ak = q('#apiKey');
+        if (!k) {
+          setStatus('라이선스 키가 없습니다. “크레딧 충전 페이지”에서 충전 후 받은 ytk_… 키를 붙여넣으세요.', 'warn');
+          if (ak) ak.focus();
+          return;
+        }
+        if (!/^ytk_/.test(k)) {
+          setStatus('라이선스 키는 ytk_로 시작해야 합니다. 복사한 키를 그대로 붙여넣어 주세요.', 'warn');
+          if (ak) ak.focus();
+          return;
+        }
+      }
       const vid = getVideoIdFromUrl();
       if (!vid) {
         setStatus('유튜브 영상 페이지에서 실행하세요.', 'warn');
@@ -2186,6 +2313,14 @@
 
   function isCreditProxy() {
     return /yt-llm-subtitle-proxy\.sovit79\.workers\.dev/i.test(String(settings.apiUrl || ''));
+  }
+
+  // True when the user is on the paid credit-server path (selected from the
+  // catalog, or an API URL pointing at the credit proxy).
+  function isCreditMode() {
+    const p = activeHermesProvider();
+    if (p && p.id === 'ytllm-credits') return true;
+    return isCreditProxy();
   }
 
   function updateCreditInfo() {
@@ -2369,6 +2504,29 @@
       videoHost.style.width = `${w}px`;
       videoHost.style.height = `${h}px`;
     }
+    // Subtitle width: 0 = fit the video width (old look); >0 = % of the browser
+    // window, so text can spill outside a narrow/portrait video frame. Always
+    // clamped to the viewport around the video's center line.
+    if (subsEl) {
+      const cx = l + w / 2;
+      // Window edges, narrowed to the panel's left edge while the settings
+      // panel is open over the video so subtitle text never hides behind it.
+      let lLim = 6;
+      let rLim = window.innerWidth - 6;
+      if (panelOpen && panelEl) {
+        const pr = panelEl.getBoundingClientRect();
+        if (pr.width > 0 && pr.height > 0 && pr.top < t + h && pr.bottom > t && pr.left - 8 - cx > 160) {
+          rLim = Math.min(rLim, pr.left - 8);
+        }
+      }
+      const maxFit = Math.max(80, Math.floor(2 * Math.min(cx - lLim, rLim - cx)));
+      let sw = settings.subWidth > 0 ? Math.round((window.innerWidth * settings.subWidth) / 100) : Math.round(w * 0.95);
+      sw = Math.max(80, Math.min(sw, maxFit));
+      if (sw !== lastSubW) {
+        lastSubW = sw;
+        subsEl.style.width = `${sw}px`;
+      }
+    }
     if (videoHost.style.display === 'none') videoHost.style.display = 'block';
     ensureParents();
   }
@@ -2394,6 +2552,18 @@
     }
   }
 
+  const displayPlanCache = new WeakMap();
+
+  function getDisplayPlan(cue, tr) {
+    const trs = String(tr || '');
+    const mc = settings.maxChars;
+    const hit = displayPlanCache.get(cue);
+    if (hit && hit.tr === trs && hit.mc === mc) return hit.plan;
+    const plan = L.buildDisplayPlan(cue, trs, mc);
+    displayPlanCache.set(cue, { tr: trs, mc, plan });
+    return plan;
+  }
+
   function renderSubtitleNow() {
     if (!origEl || !transEl) return;
     if (!settings.enabled) {
@@ -2409,11 +2579,13 @@
     const adShowing = !!(playerEl && (playerEl.classList.contains('ad-showing') || playerEl.classList.contains('ad-interrupting')));
     let cue = null;
     let ci = -1;
+    let tMs = null;
     const cues = state.cues;
     if (!adShowing && cues && cues.length) {
       const v = getVideoEl();
       if (v) {
         const t = v.currentTime * 1000 - settings.syncMs;
+        tMs = t;
         let lo = 0;
         let hi = cues.length - 1;
         while (lo <= hi) {
@@ -2434,16 +2606,30 @@
     }
 
     let key;
-    const o = cue ? cue.text || '' : '';
-    const tr = cue ? (state.translations && state.translations[ci]) || '' : '';
+    const oFull = cue ? cue.text || '' : '';
+    const trFull = cue ? (state.translations && state.translations[ci]) || '' : '';
+    let o = oFull;
+    let tr = trFull;
+    let segKey = '';
+    // Show one sentence at a time when a translated cue bundles several
+    // sentences: split its [start, end] by text weight (no re-translation).
+    if (cue && settings.preciseSync && tMs != null) {
+      const plan = getDisplayPlan(cue, trFull);
+      if (plan.count > 1) {
+        const sl = L.displaySliceAt(plan, tMs);
+        o = sl.o;
+        tr = sl.tr;
+        segKey = `|s${sl.index}`;
+      }
+    }
     if (!cue) {
       key = 'none';
     } else {
-      key = `${mode}|${ci}|${o}|${tr}`;
+      key = `${mode}|${ci}|${o}|${tr}${segKey}`;
     }
     if (key === lastRenderKey) return;
     lastRenderKey = key;
-    updateSyncPreview(cue, o, tr, mode);
+    updateSyncPreview(cue, oFull, trFull, mode);
 
     if (!cue) {
       origEl.style.display = 'none';

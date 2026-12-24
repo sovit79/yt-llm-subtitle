@@ -1,5 +1,12 @@
 // Copies the Solana donation address on the help page.
 (function () {
+  try {
+    const verEl = document.getElementById('helpVersion');
+    const mv = (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest) ? chrome.runtime.getManifest().version : '';
+    if (verEl && mv) verEl.textContent = `v${mv}`;
+  } catch (e) {
+    /* ignore */
+  }
   const btn = document.getElementById('helpCopySol');
   const addrEl = document.getElementById('helpSolAddr');
   if (!btn || !addrEl) return;
