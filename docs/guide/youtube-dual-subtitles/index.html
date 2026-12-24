@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Dual Subtitles: Show Two Languages at Once (2026)</title>
+<meta name="description" content="YouTube dual subtitles means one track plus a translation. Here is how to stack two lines on the video, and what to check first.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b0d12">
+<link rel="canonical" href="https://sovit79.github.io/yt-llm-subtitle/guide/youtube-dual-subtitles/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="YouTube Dual Subtitles: Show Two Languages at Once (2026)">
+<meta property="og:description" content="YouTube dual subtitles means one track plus a translation. Here is how to stack two lines on the video, and what to check first.">
+<meta property="og:url" content="https://sovit79.github.io/yt-llm-subtitle/guide/youtube-dual-subtitles/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Do dual subtitles work on a phone or in the YouTube app?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Browser extensions do not run inside the YouTube app, Chrome for Android, or Chrome on iOS. The overlay needs desktop Chrome. On a phone, the transcript route is the practical option."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do they work on Shorts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The extension's content scripts load on YouTube watch, Shorts, and live pages, and the overlay tracks the video element. On a small player, though, two lines take up a lot of the frame — lower the font size or raise the subtitle box."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if the video has no captions?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Then there is no source text to translate. Auto-generated captions count if the video has them. Live streams with no captions cannot be translated, and the extension does not convert audio to text."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why do I see only the original line at first?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Translation runs in batches from your current playback position. Until a batch comes back, \"Original + translation\" shows the original alone, and \"Translation only\" stays blank. Once a video has been translated, the result is cached, so watching it again shows both lines right away."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I show two official YouTube tracks, such as English CC and Korean CC?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. YouTube's player allows one track at a time, and this extension translates one source track into your chosen language. The two lines are original plus translation, not two YouTube tracks."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work in fullscreen and during ads?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The subtitles and settings panel stay visible in fullscreen, and the overlay hides itself while an ad is playing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where do my API key and subtitle text go?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In own-key mode the key and cache stay in your browser's extension storage, and subtitle text is sent only to the LLM endpoint you configured. The optional built-in service routes requests through the developer's proxy. The Chrome Web Store listing discloses no analytics."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where can I read about plans and pricing?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "That side is covered in the first guide in this series. This guide stays focused on getting two lines on screen."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12151d; --panel2:#171b26; --line:#252b3a;
+    --txt:#e8eaf0; --muted:#9aa3b2; --accent:#6ee7b7; --accent2:#34d399;
+    --accent-ink:#06231a; --chip:#1c2230; --shadow:0 18px 50px rgba(0,0,0,.28);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1100px 620px at 78% -12%,#12302a 0%,transparent 60%),radial-gradient(760px 420px at 0% 30%,#111b33 0%,transparent 58%),var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 18px 64px}
+  header.hero{padding:16px 0 28px;border-bottom:1px solid var(--line)}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--accent);border:1px solid #1f5a4b;
+    background:#0f2a24;padding:5px 10px;border-radius:999px;letter-spacing:.02em;max-width:100%}
+  h1{font-size:clamp(26px,6.2vw,44px);line-height:1.22;margin:16px 0 10px;letter-spacing:-.03em;overflow-wrap:break-word}
+  h1 .hl{color:var(--accent)}
+  .lead{color:var(--muted);font-size:clamp(15px,2.3vw,17px);max-width:64ch;margin:0 0 18px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+  .btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:13px 18px;border-radius:12px;
+    font-weight:700;text-decoration:none;font-size:15px;line-height:1.2;min-height:48px;border:1px solid transparent;cursor:pointer;
+    text-align:center;transition:transform .12s ease,background .12s ease}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{background:#86efac}
+  .btn.ghost{border-color:var(--line);color:var(--txt);background:var(--panel)}
+  .btn.ghost:hover{border-color:#3a455c}
+  .btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a7f3d0;outline-offset:2px}
+  .fine{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  .sec{margin-top:34px}
+  .sec h2{font-size:clamp(20px,3.4vw,26px);margin:0 0 6px;letter-spacing:-.01em;overflow-wrap:break-word}
+  .sec p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .card h3{margin:0 0 6px;font-size:16.5px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .k{color:var(--txt);font-weight:700}
+  .steps{padding-left:1.3em;color:var(--muted);margin:0 0 14px}
+  .steps li{margin:.45em 0}
+  .steps b{color:var(--txt)}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
+  caption{caption-side:top;text-align:left;padding:14px 16px 0;color:var(--muted);font-size:16px;font-weight:700}
+  th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  thead th{color:var(--muted);font-weight:600;font-size:13px;letter-spacing:.02em;text-transform:uppercase}
+  tbody th{font-weight:700}
+  tr:last-child td,tr:last-child th{border-bottom:0}
+  tr.ours{background:#0f2a24}
+  tr.ours th{color:var(--accent)}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin:10px 0}
+  summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:15.5px}
+  details p{margin:0 0 14px;color:var(--muted);font-size:14.5px;overflow-wrap:break-word}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:12.5px}
+  footer p{margin:.35em 0}
+  code{overflow-wrap:anywhere;word-break:break-all;font-size:12px}
+  @media (max-width:420px){
+    .wrap{padding:20px 14px 48px}
+    .btn{width:100%}
+    .card{padding:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="badge">yt-llm-subtitle · dual subtitles guide · updated 2026-12-24</span>
+  <h1>YouTube <span class="hl">Dual Subtitles</span>: Show Two Languages at Once (2026)</h1>
+  <p class="lead">Short answer: YouTube's player has no built-in "dual subtitles" switch. It shows one caption track at a time, and Auto-translate replaces that track instead of adding a second line. What does work in 2026 is an overlay: a Chrome extension reads the video's caption track and draws two stacked lines over the picture — the original on top and your translated line underneath. This guide explains how that works, how to check whether a dual-subtitle extension still works before installing it, the difference between an overlay and side-by-side reading, and when the second line does more harm than good. One thing to be clear about up front: the two lines you get this way are the original caption plus a translation. YouTube does not let any tool display two of its own official tracks (say, English CC and Korean CC) at the same time. Most tools that promise "dual subtitles" are doing the original-plus-translation version.</p>
+  <div class="cta-row">
+    <a class="btn primary" href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm-en-seo2&amp;utm_content=guide2_install_v1">Get the extension &amp; start free →</a>
+    <a class="btn ghost" href="https://github.com/sovit79/yt-llm-subtitle-android/releases/tag/v1.0.6?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm-en-seo2&amp;utm_content=guide2_release_v1" target="_blank" rel="noopener">GitHub latest release →</a>
+    <a class="btn ghost" href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm-en-seo2&amp;utm_content=guide2_buy_v1" target="_blank" rel="noopener">Top up credits →</a>
+  </div>
+  <p class="fine">Product behaviour checked against yt-llm-subtitle 1.9.4 in the repository; Chrome Web Store listing 1.9.3, updated December 21, 2026.</p>
+</header>
+
+<section class="sec" id="can-youtube">
+  <h2>Can YouTube show two subtitle languages at once?</h2>
+<p>No. In YouTube's own player, the Subtitles/CC menu lets you choose a single caption track. The Auto-translate option translates that track into another language, but the result still occupies one line: you see the translated text, not the original and the translation together. Track switching is manual, and switching replaces what is on screen.</p>
+<p>The demand for a fix is easy to see. The long-running "YouTube™ Dual Subtitles" extension has roughly 200,000 users, yet its rating sits at 2.3 out of 5, it has not been updated since November 2024, and most of its 2026 reviews say it stopped working (store data reported by reelang in October 2026). Meanwhile the broader language-tool category is large — Language Reactor reports 2,000,000 Chrome users, Trancy 300,000, and Immersive Translate 3,000,000 — which tells you plenty of people watch YouTube with help on screen.</p>
+<p>Right now there are four practical workarounds:</p>
+<ul>
+<li><b>Switch tracks by hand.</b> Pause, open Subtitles/CC, pick another track. Fine for checking one sentence; useless for watching.</li>
+<li><b>Use YouTube's Auto-translate.</b> One translated line, no original. If you are studying the language, you lose the reference text.</li>
+<li><b>Read the transcript panel.</b> The "Show transcript" panel lists the captions as text you can scroll; the two-language reading method is covered in the next section.</li>
+<li><b>Install an overlay extension.</b> A Chrome extension can add its own subtitle layer over the YouTube player and show the original caption and a translation together, stacked as two lines.</li>
+</ul>
+<p>That last route is the one people usually mean by "YouTube dual subtitles." It is worth knowing exactly what you are getting: one source caption track, plus a second line generated by the extension (in the case of yt-llm-subtitle, translated by an LLM you connect).</p>
+</section>
+<section class="sec" id="transcript">
+  <h2>The workaround most people miss: read the transcript in two languages</h2>
+<p>Before installing anything, try YouTube's transcript panel. Open the video description and click <b>Show transcript</b> (on desktop; the three-dot menu below the video also has it). You get a timestamped list of what was said, one block per caption line, usually 8 to 12 seconds of speech per block.</p>
+<p>From there, a two-language reading setup is simple:</p>
+<ol class="steps">
+<li>Pause on the part you care about and copy the transcript text, or select it directly in the panel.</li>
+<li>Translate the copied text with your browser's built-in page translation, a translation tab, or the tool you already use.</li>
+<li>Keep the transcript on one side and your translation on the other — a second window, a note-taking app, or a split screen.</li>
+</ol>
+<p>This is not an overlay and it does not follow playback, so it is slower than a timed extension. The upside is that it works without installing anything, runs in any desktop browser, and gives you text you can annotate. For language learners who want to look up words, make flashcards, or re-read a passage slowly, side-by-side reading often beats a two-line overlay. For simply watching a talk, a drama, or the news, an overlay is far more comfortable.</p>
+<p>One limit: the transcript rows are the same 8–12 second blocks YouTube uses for captions, not tight, sentence-sized subtitle lines. A tool with "precise sync" splits those blocks into shorter cues; the transcript panel does not.</p>
+</section>
+<section class="sec" id="check">
+  <h2>How to tell if a dual-subtitle extension still works before you install it</h2>
+<p>YouTube changes its player and caption data regularly, and subtitle extensions break. Before you install one, run these checks on its Chrome Web Store page:</p>
+<ul>
+<li><b>Look at the "Updated" date.</b> A listing that has not been touched in months is a warning sign. The old "YouTube™ Dual Subtitles" extension was last updated in November 2024 and its recent reviews are full of "doesn't work."</li>
+<li><b>Sort reviews by "Newest."</b> Read the last few weeks of reviews instead of the overall star average. A 4-star average from 2023 means little if this month's reviews report broken subtitles.</li>
+<li><b>Check which permissions it asks for.</b> An extension that needs to read and change data on all websites is asking for a lot. Look for a public privacy policy and, ideally, source code you can inspect. yt-llm-subtitle publishes both on GitHub (sovit79/yt-llm-subtitle) and keeps the API key in browser-local extension storage.</li>
+<li><b>Check whether it names the source track.</b> A good tool shows which caption track it selected and lets you choose the source and target languages yourself. Auto-detection can pick the wrong track on videos with many subtitle languages.</li>
+<li><b>Test on a short video with captions.</b> After installing, open a two-minute clip that has captions. Pause, check that the extension reads the original track, confirm two lines appear, try fullscreen, and check timing on fast speech. Keep the test short before you trust it with a long lecture.</li>
+</ul>
+<p>The most common overclaim to watch for is an extension promising two official YouTube tracks at once. YouTube's player shows one track; what actually works is the original caption plus a translated line.</p>
+</section>
+<section class="sec" id="overlay-vs-side-by-side">
+  <h2>Overlay extension vs. reading side by side: which fits how you watch?</h2>
+<p>The two approaches solve different problems.</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col"></th><th scope="col">Two-line overlay</th><th scope="col">Side-by-side reading (transcript)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Timed to the video</th><td>Yes, lines change as the video plays</td><td>No, you scroll and pause yourself</td></tr>
+<tr><th scope="row">Keeps your eyes on the scene</th><td>Yes</td><td>No, you look at a text panel</td></tr>
+<tr><th scope="row">Best for</th><td>Watching a talk, drama, or news naturally</td><td>Studying, vocabulary notes, close reading</td></tr>
+<tr><th scope="row">Setup</th><td>Install an extension, pick languages</td><td>No install, copy and translate text</td></tr>
+<tr><th scope="row">Long videos</th><td>Works continuously</td><td>Manual and slow</td></tr>
+</tbody></table></div>
+<p>For the overlay route, here is how yt-llm-subtitle actually behaves, checked in its source code (version 1.9.4 in the repository; Chrome Web Store listing version 1.9.3, updated December 21, 2026):</p>
+<ul>
+<li><b>The default display mode is "Original + translation."</b> The extension draws one box near the bottom of the video with two separate lines: the original caption on top in a smaller, slightly dimmed font (20px by default) and the translation below in a larger font (26px by default). The code places them in a vertical flex column with a 4px gap, so they stack like classic dual subtitles.</li>
+<li><b>You can switch modes.</b> "Translation only" shows just your language; "Original only" shows the source line without calling the LLM. If the source and target languages are the same, the extension shows the original only.</li>
+<li><b>The translation is yours.</b> You can connect any OpenAI-compatible provider from the provider presets in the panel (OpenCode Zen/Go, DeepSeek, Gemini, Qwen, OpenRouter and others) with your own API key, or use an optional built-in translation service if you would rather not manage a key. The key is stored only in the browser's extension storage.</li>
+<li><b>Timing is adjustable.</b> "Precise sync" is on by default and splits YouTube's 8–12 second caption blocks into 2–4 second cues sentence by sentence. Font size runs 14–56px, the subtitle box can be raised from the bottom, background opacity is adjustable, and a sync slider corrects drift by up to 5 seconds in either direction.</li>
+</ul>
+<p>Because the second line is a translation of the selected track, the overlay fits the "original + translation" definition of dual subtitles — just not the impossible version with two official YouTube tracks.</p>
+</section>
+<section class="sec" id="steps">
+  <h2>Step by step: watch a foreign-language video with both lines</h2>
+<ol class="steps">
+<li><b>Use desktop Chrome and install the extension.</b> On the <a href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm-en-seo2&amp;utm_content=guide2_install_v1">English install page for yt-llm-subtitle</a>, follow the Chrome Web Store link. Extensions do not run in the YouTube mobile app or in mobile Chrome, so a computer is required.</li>
+<li><b>Open a YouTube video that has a caption track.</b> Manual captions and auto-generated captions both count. A video with no captions at all cannot be translated — the extension does not transcribe audio.</li>
+<li><b>Pause the video.</b> The on-video buttons are hidden while playback runs and appear when you pause: an "AI subtitles" button at the top right of the video. The toolbar icon opens the same settings panel.</li>
+<li><b>Pick the languages.</b> Leave "Source subtitle language" on Auto unless the panel shows the wrong track. The panel displays a line like "source → target · N tracks" so you can confirm what was detected. Choose your translation language under "Translate to."</li>
+<li><b>Connect a translation model.</b> Under LLM, select a provider preset and paste your API key, or enter any OpenAI-compatible URL, model, and key. Then click <b>Run translation</b>. Translation starts from your current playback position, so the first lines usually appear within seconds; a progress pill at the top of the video shows the batch count.</li>
+<li><b>Set the display.</b> Leave Display mode on "Original + translation" to get the two stacked lines. Adjust font size, height from the bottom, and background opacity in the panel. If lines drift from the speech, nudge the sync offset. In the style menu you can also pick a tone — Default, Cute, Tough guy, Casual, Polite, Witty, Ultra-concise, or your own instruction.</li>
+<li><b>Watch and toggle.</b> The overlay works in fullscreen and hides itself during ads. Use "Show subtitles" in the panel to toggle the overlay off and on. When the translation for a batch has not arrived yet, you will see the original line alone; in "Translation only" mode, that line stays hidden until it is ready.</li>
+</ol>
+<p>One housekeeping note: after an extension update, refresh any YouTube tab that was already open. The extension will otherwise show a "connection lost" message until you press F5.</p>
+</section>
+<section class="sec" id="learning">
+  <h2>When dual subtitles hurt your learning (and when to turn the translation off)</h2>
+<p>Two lines at once feel helpful, but they can quietly work against you.</p>
+<p><b>The big risk is reading only the line you already understand.</b> If the translation is in your native language, your eyes drop to it, your brain gets the meaning from one line, and you finish the video having processed very little of the original. That feeling of understanding is not the same as learning.</p>
+<p>A few practical rules:</p>
+<ul>
+<li><b>Use "Translation only" for a first pass on hard content.</b> When you just want to follow a story or understand a technical talk, one translated line is easier than two.</li>
+<li><b>Switch to "Original only" once the scene is familiar.</b> In Original only mode no LLM call is made, and you force yourself to rely on the source. It is the mode for listening practice and shadowing.</li>
+<li><b>Try a two-pass pattern.</b> Watch a short segment with both lines, then rewind and watch it with the original alone. If a sentence still escapes you, switch the translation back on for that moment.</li>
+<li><b>Turn the lines off when the picture matters.</b> Subtitles, especially two of them, cover the bottom of the frame. The panel's "Show subtitles" toggle hides the overlay instantly.</li>
+<li><b>Watch for late translation.</b> Translation arrives in batches, so early on you may see the original line alone for a second. That delay is normal, not a bug.</li>
+</ul>
+<p>The right moment to turn translation off is when you notice you have stopped reading the original line altogether.</p>
+</section>
+<section class="sec" id="faq">
+  <h2>FAQ: phone, Shorts, videos without captions</h2>
+  <details>
+    <summary>Do dual subtitles work on a phone or in the YouTube app?</summary>
+    <p>No. Browser extensions do not run inside the YouTube app, Chrome for Android, or Chrome on iOS. The overlay needs desktop Chrome. On a phone, the transcript route is the practical option.</p>
+  </details>
+  <details>
+    <summary>Do they work on Shorts?</summary>
+    <p>Yes. The extension's content scripts load on YouTube watch, Shorts, and live pages, and the overlay tracks the video element. On a small player, though, two lines take up a lot of the frame — lower the font size or raise the subtitle box.</p>
+  </details>
+  <details>
+    <summary>What if the video has no captions?</summary>
+    <p>Then there is no source text to translate. Auto-generated captions count if the video has them. Live streams with no captions cannot be translated, and the extension does not convert audio to text.</p>
+  </details>
+  <details>
+    <summary>Why do I see only the original line at first?</summary>
+    <p>Translation runs in batches from your current playback position. Until a batch comes back, "Original + translation" shows the original alone, and "Translation only" stays blank. Once a video has been translated, the result is cached, so watching it again shows both lines right away.</p>
+  </details>
+  <details>
+    <summary>Can I show two official YouTube tracks, such as English CC and Korean CC?</summary>
+    <p>No. YouTube's player allows one track at a time, and this extension translates one source track into your chosen language. The two lines are original plus translation, not two YouTube tracks.</p>
+  </details>
+  <details>
+    <summary>Does it work in fullscreen and during ads?</summary>
+    <p>Yes. The subtitles and settings panel stay visible in fullscreen, and the overlay hides itself while an ad is playing.</p>
+  </details>
+  <details>
+    <summary>Where do my API key and subtitle text go?</summary>
+    <p>In own-key mode the key and cache stay in your browser's extension storage, and subtitle text is sent only to the LLM endpoint you configured. The optional built-in service routes requests through the developer's proxy. The Chrome Web Store listing discloses no analytics.</p>
+  </details>
+  <details>
+    <summary>Where can I read about plans and pricing?</summary>
+    <p>That side is covered in the <a href="https://sovit79.github.io/yt-llm-subtitle/guide/translate-youtube-subtitles-cost/">first guide in this series</a>. This guide stays focused on getting two lines on screen.</p>
+  </details>
+  <p style="font-size:15px">If you want both lines on the video and control over which languages you see, try the extension from the <a href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm-en-seo2&amp;utm_content=guide2_install_v1">English install page</a>.</p>
+</section>
+
+<footer>
+  <p>yt-llm-subtitle — Chrome extension and Android app that translate a video’s own caption track with your LLM. This is an independent guide; product details were checked against version 1.9.4 in the repository and the Chrome Web Store listing version 1.9.3 (updated December 21, 2026).</p>
+  <p>Funnel links on this page carry <code>utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm-en-seo2&amp;utm_content=guide2_install_v1</code>. <a href="https://github.com/sovit79/yt-llm-subtitle-android/releases/tag/v1.0.6?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm-en-seo2&amp;utm_content=guide2_release_v1" target="_blank" rel="noopener">GitHub latest release</a> · <a href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm-en-seo2&amp;utm_content=guide2_buy_v1" target="_blank" rel="noopener">Top-up page</a></p>
+</footer>
+
+</div>
+</body>
+</html>
