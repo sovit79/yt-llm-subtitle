@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Translate YouTube Subtitles With ChatGPT (and When an Extension Is Faster)</title>
+<meta name="description" content="Translate YouTube subtitles with ChatGPT by pasting the caption text, or connect your own LLM key to a browser extension and skip the copy-paste. Here is the tradeoff.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b0d12">
+<link rel="canonical" href="https://sovit79.github.io/yt-llm-subtitle/guide/translate-youtube-subtitles-chatgpt/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Translate YouTube Subtitles With ChatGPT (and When an Extension Is Faster)">
+<meta property="og:description" content="Translate YouTube subtitles with ChatGPT by pasting the caption text, or connect your own LLM key to a browser extension and skip the copy-paste. Here is the tradeoff.">
+<meta property="og:url" content="https://sovit79.github.io/yt-llm-subtitle/guide/translate-youtube-subtitles-chatgpt/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is translating YouTube subtitles with ChatGPT free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, the manual loop costs nothing on a free ChatGPT plan. You download the caption file from YouTube Studio, paste it in, and upload the result. You pay in time and in line-by-line checking, not in money."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does ChatGPT keep timestamps when it translates an .srt file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not reliably. It can keep them if you ask, but long files may drift, renumber, or merge lines. Always diff the translated file against the source before uploading it to YouTube."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use my own OpenAI or DeepSeek key instead of ChatGPT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. An extension such as yt-llm-subtitle accepts any OpenAI-compatible key and translates the caption track on the video, so the model call happens in the page instead of a chat window."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I translate a YouTube video that has no captions?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not with caption translation. Both the ChatGPT method and a caption overlay need an existing track, either uploaded by the creator or auto-generated. A video with no captions needs a transcription tool first."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is an extension better than ChatGPT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For watching many videos, yes: no pasting, no re-upload, and the translation stays on screen. For one clean subtitle file to publish, ChatGPT is simpler. The landing page lists providers and pricing."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12151d; --panel2:#171b26; --line:#252b3a;
+    --txt:#e8eaf0; --muted:#9aa3b2; --accent:#6ee7b7; --accent2:#34d399;
+    --accent-ink:#06231a; --chip:#1c2230; --shadow:0 18px 50px rgba(0,0,0,.28);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1100px 620px at 78% -12%,#12302a 0%,transparent 60%),radial-gradient(760px 420px at 0% 30%,#111b33 0%,transparent 58%),var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 18px 64px}
+  header.hero{padding:16px 0 28px;border-bottom:1px solid var(--line)}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--accent);border:1px solid #1f5a4b;
+    background:#0f2a24;padding:5px 10px;border-radius:999px;letter-spacing:.02em;max-width:100%}
+  h1{font-size:clamp(26px,6.2vw,44px);line-height:1.22;margin:16px 0 10px;letter-spacing:-.03em;overflow-wrap:break-word}
+  h1 .hl{color:var(--accent)}
+  .lead{color:var(--muted);font-size:clamp(15px,2.3vw,17px);max-width:64ch;margin:0 0 18px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+  .btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:13px 18px;border-radius:12px;
+    font-weight:700;text-decoration:none;font-size:15px;line-height:1.2;min-height:48px;border:1px solid transparent;cursor:pointer;
+    text-align:center;transition:transform .12s ease,background .12s ease}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{background:#86efac}
+  .btn.ghost{border-color:var(--line);color:var(--txt);background:var(--panel)}
+  .btn.ghost:hover{border-color:#3a455c}
+  .btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a7f3d0;outline-offset:2px}
+  .fine{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  .sec{margin-top:34px}
+  .sec h2{font-size:clamp(20px,3.4vw,26px);margin:0 0 6px;letter-spacing:-.01em;overflow-wrap:break-word}
+  .sec p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .card h3{margin:0 0 6px;font-size:16.5px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .k{color:var(--txt);font-weight:700}
+  .steps{padding-left:1.3em;color:var(--muted);margin:0 0 14px}
+  .steps li{margin:.45em 0}
+  .steps b{color:var(--txt)}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
+  caption{caption-side:top;text-align:left;padding:14px 16px 0;color:var(--muted);font-size:16px;font-weight:700}
+  th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  thead th{color:var(--muted);font-weight:600;font-size:13px;letter-spacing:.02em;text-transform:uppercase}
+  tbody th{font-weight:700}
+  tr:last-child td,tr:last-child th{border-bottom:0}
+  tr.ours{background:#0f2a24}
+  tr.ours th{color:var(--accent)}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin:10px 0}
+  summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:15.5px}
+  details p{margin:0 0 14px;color:var(--muted);font-size:14.5px;overflow-wrap:break-word}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:12.5px}
+  footer p{margin:.35em 0}
+  code{overflow-wrap:anywhere;word-break:break-all;font-size:12px}
+  @media (max-width:420px){
+    .wrap{padding:20px 14px 48px}
+    .btn{width:100%}
+    .card{padding:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <span class="badge">yt-llm-subtitle · ChatGPT subtitles guide · updated 2026-12-26</span>
+  <h1>How to Translate YouTube Subtitles With ChatGPT (and When an Extension Is Faster)</h1>
+  <p class="lead">You found a video you want to watch, the captions are there, and the language is not yours. The free answer most people reach for is ChatGPT: copy the subtitles, paste them in, ask for a translation. It works. It is also slower than it looks, and it breaks in a few predictable places.</p>
+  <p class="lead">This guide walks through the honest version of the ChatGPT method, shows where it falls apart on timestamps and long videos, and explains the other option: connecting the LLM account you already pay for to a browser extension that translates over the video as it plays.</p>
+  <div class="cta-row">
+    <a class="btn primary" href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm_chatgpt_v1&amp;utm_content=landing_short_v1">Get the extension &amp; start free →</a>
+    <a class="btn ghost" href="https://github.com/sovit79/yt-llm-subtitle?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm_chatgpt_v1&amp;utm_content=repo_steps_v1" target="_blank" rel="noopener">GitHub repository →</a>
+  </div>
+  <p class="fine">Product details checked against yt-llm-subtitle's EN landing page and repository on 2026-12-26.</p>
+</header>
+
+<section class="sec" id="short-answer">
+  <h2>Short answer</h2>
+<ul>
+<li><b>The ChatGPT method is free and manual.</b> Download the caption file (.srt, .vtt, or .sbv) from YouTube Studio, paste it into ChatGPT, ask for a translation that keeps the numbers and timestamps, then check every line and upload the result back.</li>
+<li><b>It works best for one-off videos.</b> For a single talk or an occasional video, the copy-paste loop is fine and costs nothing beyond your existing ChatGPT plan.</li>
+<li><b>The copy-paste loop breaks on length and timing.</b> Long transcripts get cut off or compressed, line numbers drift, and the translated text often outgrows the 8 to 12 second caption block it sits in.</li>
+<li><b>A faster route is your own LLM key in an extension.</b> <a href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm_chatgpt_v1&amp;utm_content=landing_short_v1">yt-llm-subtitle</a> connects to 34 OpenAI-compatible providers and draws the translation over the video, so nothing is copied or re-uploaded. If you do not have a key, it also sells one-time credits starting at $5 for 6,000 credits.</li>
+<li><b>One hard limit either way: the video needs captions.</b> Neither ChatGPT nor an extension can translate a caption track that does not exist. Only tools that transcribe audio first can handle those videos.</li>
+</ul>
+
+</section>
+<section class="sec" id="chatgpt-steps">
+  <h2>The ChatGPT way, step by step</h2>
+<p>This workflow follows Human Science's localization blog, and TubeToTranscript and Transkripe describe the same shape.</p>
+<ol class="steps">
+<li><b>Open YouTube Studio and find the video's subtitle language.</b> Go to Subtitles, pick the video, and open the language track you want to translate from.</li>
+<li><b>Download the caption file.</b> In the three-dot menu, choose Download and pick .srt, .vtt, or .sbv.</li>
+<li><b>Paste the file into ChatGPT.</b> Ask for a translation into your target language and add one instruction: keep the line numbers and timestamps exactly as they are.</li>
+<li><b>Paste the translation back into a text file with the same extension.</b> If the source was .srt, the result must be .srt.</li>
+<li><b>Upload it as a new language track in YouTube Studio.</b> Choose Add language, then Add, then Upload file, with timing, and save.</li>
+</ol>
+<p>For a single video of normal length, that is ten minutes of work and the output is a real subtitle track you can publish or keep.</p>
+
+</section>
+<section class="sec" id="where-it-hurts">
+  <h2>Where the ChatGPT method starts to hurt</h2>
+<p>The manual method has three weak spots that show up fast if you do it more than once.</p>
+<p><b>Timestamps and file format drift.</b> Transkripe's guide puts it plainly: a general chatbot does not guarantee clean subtitle timing or file-safe formatting unless you prepare the input carefully and check the output. When you paste 300 lines and ask for a translation, the model may renumber them, merge two lines, drop a line, or shorten the timestamps. You then have to diff the file line by line before YouTube will accept it.</p>
+<p><b>Line length grows.</b> A caption block lasts about 8 to 12 seconds. English to Korean, or Japanese to English, can add or lose characters, so a translated line may outgrow the time or the screen. That is human editing.</p>
+<p><b>It is a per-video chore.</b> Each video means download, paste, check, save, upload. If you are watching a channel rather than publishing, you repeat that loop for every video.</p>
+<p>Human Science's post is aimed at creators adding a translated track. If that is you, the ChatGPT loop is reasonable. If you are a viewer who wants the translation now, re-uploading a file is not the point.</p>
+
+</section>
+<section class="sec" id="extension">
+  <h2>The other option: your own LLM key in a browser extension</h2>
+<p>An extension does not replace ChatGPT with something different. It points the same kind of model at the captions for you.</p>
+<p>yt-llm-subtitle is a Chrome extension that takes an OpenAI-compatible API key and translates the video's caption track on the page. It works with 34 providers that speak the OpenAI Chat Completions format, including OpenAI, DeepSeek, Google Gemini, OpenRouter, Qwen, NVIDIA NIM, Hugging Face and Ollama Cloud. Anthropic, Bedrock and Vertex are excluded because they do not use that request shape.</p>
+<p>Install it from the Chrome Web Store, paste a key, and the translation appears over the video. There is a mode for original plus translation, a translation-only mode, and an original-only mode that does not call the model at all.</p>
+<p>If you do not have a key, the same extension can use a credit balance. On its landing page the rate is listed as 1 credit ≈ ₩1 (about $0.00075), with a minimum of 1 credit per subtitle batch (~48 lines) — about 11 credits per hour of video. A $5 top-up gives 6,000 credits, and unused credits are refundable within 7 days of purchase. That is pay-as-you-go, not a subscription.</p>
+<p>The extension's README also says what it does not do: it only translates videos that already have a source caption track, including YouTube auto-captions, and it does not transcribe audio into new captions. That is the same limit the ChatGPT method has. If a video has no captions, neither route works.</p>
+
+</section>
+<section class="sec" id="compare">
+  <h2>ChatGPT vs the extension: which fits</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Better fit</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>One video, and you want a subtitle file to upload</td><td>ChatGPT</td><td>Free, and you end up with an .srt/.vtt you own</td></tr>
+<tr><td>Watching many videos in another language</td><td>Extension with your own LLM key</td><td>No download or re-upload; translation shows over the video</td></tr>
+<tr><td>You already pay for an LLM API</td><td>Extension</td><td>The extension itself costs $0 with your key; you pay your provider for tokens</td></tr>
+<tr><td>No API key and no budget for one</td><td>ChatGPT (free)</td><td>The manual loop costs nothing on a free plan</td></tr>
+<tr><td>Long video with 300+ caption lines</td><td>Neither, without editing</td><td>Both can produce wrong timings or overlong lines; budget review time</td></tr>
+<tr><td>Video has no captions at all</td><td>A transcription tool first</td><td>Caption translation needs a source track to translate</td></tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="sec" id="workflow">
+  <h2>A practical workflow</h2>
+<p>If you mostly watch and rarely publish, the extension is the lighter habit:</p>
+<ol class="steps">
+<li>Install the extension from the <a href="https://github.com/sovit79/yt-llm-subtitle?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm_chatgpt_v1&amp;utm_content=repo_steps_v1">GitHub releases page</a> or the Chrome Web Store listing.</li>
+<li>Add an API key from a provider you already use, or add a credit balance.</li>
+<li>Open a video with captions and pick the target language. The translation renders over the player.</li>
+<li>Keep the original-plus-translation view if you want to check terms and names as you watch.</li>
+</ol>
+<p>If you publish translated tracks, keep the ChatGPT loop for videos that deserve a real file and use the extension for everything you only watch.</p>
+
+</section>
+<section class="sec" id="faq">
+  <h2>FAQ</h2>
+  <details>
+    <summary>Is translating YouTube subtitles with ChatGPT free?</summary>
+    <p>Yes, the manual loop costs nothing on a free ChatGPT plan. You download the caption file from YouTube Studio, paste it in, and upload the result. You pay in time and in line-by-line checking, not in money.</p>
+  </details>
+  <details>
+    <summary>Does ChatGPT keep timestamps when it translates an .srt file?</summary>
+    <p>Not reliably. It can keep them if you ask, but long files may drift, renumber, or merge lines. Always diff the translated file against the source before uploading it to YouTube.</p>
+  </details>
+  <details>
+    <summary>Can I use my own OpenAI or DeepSeek key instead of ChatGPT?</summary>
+    <p>Yes. An extension such as yt-llm-subtitle accepts any OpenAI-compatible key and translates the caption track on the video, so the model call happens in the page instead of a chat window.</p>
+  </details>
+  <details>
+    <summary>Can I translate a YouTube video that has no captions?</summary>
+    <p>Not with caption translation. Both the ChatGPT method and a caption overlay need an existing track, either uploaded by the creator or auto-generated. A video with no captions needs a transcription tool first.</p>
+  </details>
+  <details>
+    <summary>Is an extension better than ChatGPT?</summary>
+    <p>For watching many videos, yes: no pasting, no re-upload, and the translation stays on screen. For one clean subtitle file to publish, ChatGPT is simpler. The <a href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm_chatgpt_v1&amp;utm_content=landing_end_v1">landing page</a> lists providers and pricing.</p>
+  </details>
+  <p class="fine"><b>What the guide checked:</b> yt-llm-subtitle's EN landing page (34 providers, 1 credit ≈ ₩1 with a 1-credit minimum per subtitle batch (~48 lines), $5 for 6,000 credits, refunds within 7 days, captions-only limit) checked on 2026-12-26; the token rate (0.2 credits per 1,000 tokens) is from the service's /health response (creditRatePer1kTokens), checked on 2026-12-26; Human Science's ChatGPT subtitle workflow post; Transkripe's note on timing and format risk; VEED's guide on auto-translate and extension limits.</p>
+
+</section>
+
+<footer>
+  <p>yt-llm-subtitle — Chrome extension and Android app that translate a video’s own caption track with your LLM. This is an independent guide; product details were checked against the yt-llm-subtitle repository and EN landing page on 2026-12-26.</p>
+  <p>Funnel links on this page carry <code>utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm_chatgpt_v1</code>. <a href="https://github.com/sovit79/yt-llm-subtitle?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm_chatgpt_v1&amp;utm_content=repo_footer_v1" target="_blank" rel="noopener">GitHub repository</a> · <a href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm_chatgpt_v1&amp;utm_content=topup_footer_v1" target="_blank" rel="noopener">Top-up page</a></p>
+</footer>
+
+</div>
+</body>
+</html>
