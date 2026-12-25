@@ -1459,7 +1459,7 @@
             <div class="credit-step"><span class="n">1</span><span>크레딧 충전 페이지에서 원하는 금액을 결제합니다.</span></div>
             <div class="credit-step"><span class="n">2</span><span>결제 후 화면에 나오는 라이선스 키(ytk_…)를 복사해 아래 칸에 붙여넣습니다.</span></div>
             <div class="credit-step"><span class="n">3</span><span>영상에서 “번역 다시 실행”을 누르면 바로 번역이 시작됩니다.</span></div>
-            <a id="buyLink2" class="buybtn" href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy" target="_blank" rel="noopener">크레딧 충전 페이지 열기 →</a>
+            <a id="buyLink2" class="buybtn" href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=ext&utm_medium=in-extension&utm_campaign=yt-llm-subtitle&utm_content=panel_buy" target="_blank" rel="noopener">크레딧 충전 페이지 열기 →</a>
             <p class="hint" style="margin:8px 0 0">비용 감각: 1시간 ≈ 11크레딧 · ₩1,000 ≈ 100시간 · ₩3,000(3,200크레딧) ≈ 300시간</p>
           </div>
           <label class="field"><span id="apiKeyLabel">API 키</span>
@@ -1530,7 +1530,7 @@
           <div class="donate-title">⚡ 내 API 키 없이 쓰기 — 크레딧 충전</div>
           <p class="donate-desc">크레딧을 충전하면 이 확장에서 바로 번역됩니다. LLM 선택에서 <b>AI 자막 크레딧 서버</b>를 고르고 라이선스 키를 붙여넣으세요.<br>비용 감각: 1시간 ≈ 11크레딧 · ₩1,000 ≈ 100시간 · ₩3,000(3,200크레딧) ≈ 300시간</p>
           <div class="sol-row">
-            <a id="buyLink" href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy" target="_blank" rel="noopener" style="color:#ffd493;font-weight:700;font-size:12.5px;text-decoration:none;">크레딧 충전 페이지 열기 →</a>
+            <a id="buyLink" href="https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=ext&utm_medium=in-extension&utm_campaign=yt-llm-subtitle&utm_content=panel_buy" target="_blank" rel="noopener" style="color:#ffd493;font-weight:700;font-size:12.5px;text-decoration:none;">크레딧 충전 페이지 열기 →</a>
           </div>
           <p class="donate-note">PayApp(원화) · PayPal(USD) · 결제 확인 후 라이선스 키(ytk_…)가 발급됩니다.</p>
         </div>
