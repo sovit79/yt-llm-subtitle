@@ -4,6 +4,7 @@
 
 ## 기능
 
+- **가격·충전**: 내 LLM 키가 있으면 무료, 없으면 [₩1,000으로 약 100시간 충전](https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=github&utm_medium=readme&utm_campaign=yt-llm-subtitle&utm_content=readme_top_cta) (PayApp·PayPal) · [Chrome 웹 스토어](https://chromewebstore.google.com/detail/lcnnjnpklglmiialealiahhmibmnjadf) · [가격 안내](https://sovit79.github.io/yt-llm-subtitle/?utm_source=github&utm_medium=readme&utm_campaign=yt-llm-subtitle&utm_content=readme_top_landing)
 - **원문 문장 경계 스냅 (v1.9.6)**: 문장 하나씩 표시할 때 시간 경계를 번역문이 아니라 **원문 문장 비례**로 나눕니다. 중국어처럼 문장부호 없이 공백으로만 구분되는 원문은 구 단위로 나누고, 구두점이 없는 번역문도 그 개에 맞춰 자른 뒤 원문 길이에 맞춰 배치합니다(예: “刚满十九 空地凭空钻出个大活人 毫无征兆” 행에서 211.8초/216.7초에 문장이 정확히 바뀜). 기존 번역 캐시는 그대로 재사용됩니다.
 - **46개 언어 UI (v1.9.2)**: 브라우저/OS 언어를 자동 감지해 패널·도움말·매니페스트 이름·상태 메시지를 46개 언어(한국어, English, 日本語, 中文, Español, Français, Deutsch, Português, Русский, العربية, हिन्दी, Tiếng Việt, ไทย, Türkçe, …)로 표시합니다. 번역 대상 언어도 약 100개로 확대(언어 이름은 사용자 언어로 표시).
 - **비용 미리보기·잔액 (v1.9.2)**: 크레딧 모드에서 영상을 열면 패널에 “예상 비용: 약 N크레딧 (미번역 N줄 · N묶음)”이 먼저 표시되고, 번역 중/완료 후 “잔액 N크레딧”이 갱신됩니다.
