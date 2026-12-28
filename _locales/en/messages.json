@@ -10,5 +10,14 @@
  },
  "actionTitle": {
   "message": "AI subtitle settings (click on YouTube)"
+ },
+ "rateBannerText": {
+  "message": "★ Enjoying it? Leave a quick rating"
+ },
+ "rateBannerBtn": {
+  "message": "Rate it"
+ },
+ "rateClose": {
+  "message": "Dismiss"
  }
 }

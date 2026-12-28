@@ -10,5 +10,14 @@
  },
  "actionTitle": {
   "message": "AI 자막 설정 (유튜브에서 클릭)"
+ },
+ "rateBannerText": {
+  "message": "★ 도움됐다면 별점 한 번"
+ },
+ "rateBannerBtn": {
+  "message": "별점 남기기"
+ },
+ "rateClose": {
+  "message": "닫기"
  }
 }

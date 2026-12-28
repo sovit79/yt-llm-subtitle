@@ -198,6 +198,8 @@
   const MAX_CACHE_ENTRIES = 12;
   const MAX_CHUNK_CUES = 48;
   const STORE_URL = 'https://chromewebstore.google.com/detail/lcnnjnpklglmiialealiahhmibmnjadf';
+  const REVIEW_URL = STORE_URL + '/reviews';
+  const RATE_KEY = 'ytSubRateState';
   const MAX_CHUNK_CHARS = 4200;
   const TRANSLATE_CONCURRENCY = 6;
 
@@ -405,6 +407,88 @@
       chrome.storage.local.set({ [SETTINGS_KEY]: settings }).catch(() => {});
     } catch (e) {
       /* extension context gone */
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rating prompt (store review banner in the settings panel)
+  // Shows only after >=3 days since first seen OR >=10 completed translations.
+  // Dismissing or clicking hides it permanently.
+  // ---------------------------------------------------------------------------
+  const RATE_DEFAULT = { firstSeen: 0, uses: 0, dismissed: false, clicked: false };
+  async function loadRateState() {
+    try {
+      const got = await chrome.storage.local.get({ [RATE_KEY]: RATE_DEFAULT });
+      return Object.assign({}, RATE_DEFAULT, got[RATE_KEY] || {});
+    } catch (e) {
+      return Object.assign({}, RATE_DEFAULT);
+    }
+  }
+  async function saveRateState(s) {
+    try {
+      await chrome.storage.local.set({ [RATE_KEY]: s });
+    } catch (e) {
+      /* ignore */
+    }
+  }
+  async function recordTranslateUse() {
+    const s = await loadRateState();
+    s.uses = (s.uses || 0) + 1;
+    if (!s.firstSeen) s.firstSeen = Date.now();
+    await saveRateState(s);
+    maybeShowRateBar();
+  }
+  async function maybeShowRateBar() {
+    const bar = q('#rateBar');
+    if (!bar) return;
+    const s = await loadRateState();
+    const now = Date.now();
+    let changed = false;
+    if (!s.firstSeen) {
+      s.firstSeen = now;
+      changed = true;
+    }
+    if (changed) await saveRateState(s);
+    const eligible =
+      !s.clicked &&
+      !s.dismissed &&
+      (now - s.firstSeen >= 3 * 86400000 || (s.uses || 0) >= 10);
+    bar.hidden = !eligible;
+    if (eligible) {
+      try {
+        if (globalThis.YTSubI18n) YTSubI18n.localizeDom(bar);
+      } catch (e) {
+        /* ignore */
+      }
+    }
+  }
+  function wireRateBar() {
+    const bar = q('#rateBar');
+    if (!bar) return;
+    const go = q('#rateGoBtn');
+    const close = q('#rateCloseBtn');
+    if (go) {
+      go.addEventListener('click', async (e) => {
+        e.preventDefault();
+        try {
+          window.open(REVIEW_URL, '_blank', 'noopener');
+        } catch (err) {
+          /* ignore */
+        }
+        const s = await loadRateState();
+        s.clicked = true;
+        await saveRateState(s);
+        bar.hidden = true;
+      });
+    }
+    if (close) {
+      close.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const s = await loadRateState();
+        s.dismissed = true;
+        await saveRateState(s);
+        bar.hidden = true;
+      });
     }
   }
 
@@ -999,6 +1083,7 @@
       await clearPartial(cacheKey);
       if (isStale()) return finishJob(jobId);
       setStatus(`번역 완료 · 자막 ${cues.length}줄 (${sourceName} → ${targetName})`, 'ok');
+    recordTranslateUse();
       finishJob(jobId);
       return;
     }
@@ -1157,6 +1242,7 @@
     applySubtitleStyle();
     updateCreditInfo();
     setStatus(`번역 완료 · 자막 ${cues.length}줄 (${sourceName} → ${targetName})`, 'ok');
+    recordTranslateUse();
     setProgressText('');
     finishJob(jobId);
   }
@@ -1253,6 +1339,16 @@
     .status[data-kind="ok"] .dot { background: var(--ok); }
     .status[data-kind="warn"] .dot { background: var(--warn); }
     .status[data-kind="err"] .dot { background: var(--danger); }
+    .ratebar {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 10px; padding: 9px 11px;
+      border: 1px solid rgba(255, 196, 92, 0.32); border-radius: 12px;
+      background: rgba(255, 176, 64, 0.09);
+    }
+    .ratebar[hidden] { display: none; }
+    .rate-text { flex: 1; min-width: 0; font-size: 12.5px; color: #ffe0ae; font-weight: 700; word-break: keep-all; }
+    .rate-go { flex: none; border-color: rgba(255, 196, 92, 0.45); color: #ffd493; }
+    .rate-x { flex: none; background: transparent; border: 0; color: #91a4c4; cursor: pointer; font-size: 12px; padding: 2px 4px; }
     section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
     h4 {
       margin: 0 0 9px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em;
@@ -1484,6 +1580,11 @@
           <span class="dot" id="statusDot"></span>
           <span id="statusText">준비 중…</span>
         </div>
+        <div class="ratebar" id="rateBar" hidden>
+          <span class="rate-text">★ 도움됐다면 별점 한 번</span>
+          <button class="mini rate-go" id="rateGoBtn" type="button">별점 남기기</button>
+          <button class="rate-x" id="rateCloseBtn" type="button" aria-label="닫기" title="닫기">✕</button>
+        </div>
         <section>
           <h4 id="llmSectionTitle">LLM 연결</h4>
           <label class="field"><span id="providerLabel">LLM 선택</span>
@@ -1675,6 +1776,7 @@
     });
 
     wirePanel();
+    wireRateBar();
     rebuildProviderSelect();
     syncPanelFromSettings();
     applySubtitleStyle();
@@ -2585,6 +2687,7 @@
     updateTrackHint();
     updateCreditInfo();
     refreshCreditBalance(true);
+    maybeShowRateBar();
   }
 
   function closePanel() {
