@@ -197,6 +197,7 @@
   const SETTINGS_KEY = 'ytSubSettings';
   const MAX_CACHE_ENTRIES = 12;
   const MAX_CHUNK_CUES = 48;
+  const STORE_URL = 'https://chromewebstore.google.com/detail/lcnnjnpklglmiialealiahhmibmnjadf';
   const MAX_CHUNK_CHARS = 4200;
   const TRANSLATE_CONCURRENCY = 6;
 
@@ -237,6 +238,10 @@
   let lastPlaying = null;
   let hermesCatalog = { providers: [] };
   let progEl = null;
+  let progTextEl = null;
+  let progCloseBtn = null;
+  let lastProgRaw = '';
+  let dismissedProgErr = '';
 
   const pageResponses = new Map();
 
@@ -1195,6 +1200,27 @@
       scrollbar-color: rgba(140, 170, 230, 0.32) transparent;
     }
     .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .dlbar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin: 0 0 12px; padding: 9px 10px; border-radius: 12px;
+      background: rgba(91, 157, 255, 0.10); border: 1px solid rgba(132, 170, 255, 0.30);
+    }
+    .dl-info { flex: 1 1 100%; min-width: 0; }
+    .dl-title { font-size: 12.5px; font-weight: 800; color: #dbe8ff; line-height: 1.3; word-break: keep-all; }
+    .dl-url {
+      font-size: 10.5px; color: #8fa3c4; margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dl-open {
+      flex: none; height: 34px; padding: 0 12px; border-radius: 10px;
+      display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+      background: linear-gradient(180deg, #3b7dff, #2a63e0); color: #fff;
+      font: 700 12.5px/1 "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      box-shadow: 0 4px 12px rgba(42, 99, 224, 0.35);
+    }
+    .dl-open:hover { filter: brightness(1.08); }
+    .dl-open:focus-visible { outline: 2px solid #8fc1ff; outline-offset: 2px; }
+    .dl-copy { height: 34px; }
     .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .mark {
       width: 38px; height: 38px; flex: none; border-radius: 12px;
@@ -1383,8 +1409,23 @@
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42); backdrop-filter: blur(10px);
       opacity: 0; transition: opacity 0.18s ease;
     }
+    .prog[hidden] { display: none !important; }
     .prog.show { opacity: 1; }
-    .prog.err { border-color: rgba(255, 131, 144, 0.55); color: #ffd0d5; }
+    .prog.err {
+      display: inline-flex; align-items: center; gap: 8px;
+      pointer-events: auto; padding-right: 7px;
+      border-color: rgba(255, 131, 144, 0.55); color: #ffd0d5;
+    }
+    .prog-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .prog-close {
+      display: none; flex: none; width: 22px; height: 22px; padding: 0; border-radius: 50%;
+      border: 1px solid rgba(255, 131, 144, 0.5); background: rgba(255, 131, 144, 0.16);
+      color: #ffd0d5; cursor: pointer; font: 700 11px/1 system-ui, sans-serif;
+      align-items: center; justify-content: center;
+    }
+    .prog-close:hover { background: rgba(255, 131, 144, 0.34); color: #fff; }
+    .prog-close:focus-visible { outline: 2px solid #8fc1ff; outline-offset: 2px; }
+    .prog.err .prog-close { display: inline-flex; }
   `;
 
   const VIDEO_HTML = `
@@ -1405,7 +1446,7 @@
         <span>AI 자막</span>
       </button>
       <button class="pill-toggle" type="button" title="번역 자막 숨기기">자막 끄기</button>
-      <div class="prog" id="progPill" hidden></div>
+      <div class="prog" id="progPill" hidden><span class="prog-text"></span><button class="prog-close" id="progCloseBtn" type="button" aria-label="닫기" title="닫기">✕</button></div>
     </div>
   `;
 
@@ -1421,6 +1462,14 @@
     return `
       <style>${PANEL_CSS}</style>
       <div class="panel" id="panel" role="dialog" aria-label="AI 자막 설정">
+        <div class="dlbar" id="dlBar">
+          <div class="dl-info">
+            <div class="dl-title" id="dlTitle">Chrome 웹 스토어에서 받기</div>
+            <div class="dl-url" id="dlUrl">chromewebstore.google.com/detail/lcnnjnpklglmiialealiahhmibmnjadf</div>
+          </div>
+          <button class="mini dl-copy" id="storeCopyBtn" type="button" title="스토어 주소를 클립보드에 복사">링크 복사</button>
+          <a class="dl-open" id="storeOpenBtn" href="${STORE_URL}" target="_blank" rel="noopener" title="${STORE_URL}">스토어 열기 →</a>
+        </div>
         <div class="head">
           <div class="brand">
             <div class="mark" aria-hidden="true">자</div>
@@ -1567,6 +1616,17 @@
     fabBtn = videoShadow.querySelector('.fab');
     toggleSubsBtn = videoShadow.querySelector('.pill-toggle');
     progEl = videoShadow.querySelector('.prog');
+    progTextEl = videoShadow.querySelector('.prog-text');
+    progCloseBtn = videoShadow.querySelector('.prog-close');
+    if (progCloseBtn) {
+      progCloseBtn.setAttribute('aria-label', trDyn('닫기'));
+      progCloseBtn.setAttribute('title', trDyn('닫기'));
+      progCloseBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dismissProgressPill();
+      });
+    }
 
     // Settings panel host
     panelHost = document.createElement('div');
@@ -2260,6 +2320,58 @@
       });
     }
 
+    const storeCopyBtn = q('#storeCopyBtn');
+    if (storeCopyBtn) {
+      let resetTimer = null;
+      storeCopyBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const btn = q('#storeCopyBtn');
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(STORE_URL);
+            ok = true;
+          }
+        } catch (err) {
+          ok = false;
+        }
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = STORE_URL;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            (document.body || document.documentElement).appendChild(ta);
+            ta.focus();
+            ta.select();
+            ok = document.execCommand('copy');
+            ta.remove();
+          } catch (err) {
+            ok = false;
+          }
+        }
+        if (btn) {
+          btn.textContent = ok ? trDyn('복사됨!') : trDyn('길게 눌러 복사');
+          btn.dataset.copyState = ok ? 'ok' : 'fail';
+          if (resetTimer) clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => {
+            if (btn.isConnected) {
+              btn.textContent = trDyn('링크 복사');
+              btn.dataset.copyState = '';
+            }
+          }, 1800);
+        }
+      });
+    }
+
+    const storeOpenBtn = q('#storeOpenBtn');
+    if (storeOpenBtn) {
+      storeOpenBtn.setAttribute('href', STORE_URL);
+      storeOpenBtn.setAttribute('title', STORE_URL);
+    }
+    const dlUrlEl = q('#dlUrl');
+    if (dlUrlEl) dlUrlEl.textContent = STORE_URL.replace(/^https?:\/\//, '');
+
     q('#closeBtn').addEventListener('click', () => closePanel());
   }
 
@@ -2303,15 +2415,38 @@
   function setProgressText(text, isError) {
     if (!progEl) return;
     if (!text) {
+      lastProgRaw = '';
+      dismissedProgErr = '';
       progEl.classList.remove('show', 'err');
       progEl.hidden = true;
-      progEl.textContent = '';
+      if (progTextEl) progTextEl.textContent = '';
       return;
     }
+    const raw = String(text);
+    if (isError) {
+      // A dismissed error stays hidden until a different error or a new job arrives.
+      if (dismissedProgErr && dismissedProgErr === raw) {
+        progEl.classList.remove('show', 'err');
+        progEl.hidden = true;
+        if (progTextEl) progTextEl.textContent = '';
+        return;
+      }
+    } else {
+      dismissedProgErr = '';
+    }
+    lastProgRaw = raw;
     progEl.hidden = false;
-    progEl.textContent = trDyn(String(text));
+    if (progTextEl) progTextEl.textContent = trDyn(raw);
+    else progEl.textContent = trDyn(raw);
     progEl.classList.toggle('err', !!isError);
     progEl.classList.add('show');
+  }
+
+  function dismissProgressPill() {
+    if (!progEl) return;
+    if (progEl.classList.contains('err')) dismissedProgErr = lastProgRaw;
+    progEl.classList.remove('show', 'err');
+    progEl.hidden = true;
   }
 
   function isCreditProxy() {

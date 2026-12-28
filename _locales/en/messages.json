@@ -1,12 +1,12 @@
 {
  "extName": {
-  "message": "YouTube Subtitles · Your Own LLM"
+  "message": "Translate YouTube Subtitles with Your Own LLM"
  },
  "shortName": {
   "message": "AI Subtitles"
  },
  "extDesc": {
-  "message": "Translate YouTube subtitles with your own LLM (OpenAI-compatible). Show original/translation, adjust size, position, background…"
+  "message": "Translate YouTube captions with your own LLM key. Dual subtitles, 8 styles, precise sync, 21 languages. No subscription."
  },
  "actionTitle": {
   "message": "AI subtitle settings (click on YouTube)"
