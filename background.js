@@ -154,7 +154,8 @@ async function translate(payload) {
     return {
       ok: true,
       content,
-      creditsLeft: creditsHeader != null && creditsHeader !== '' && Number.isFinite(Number(creditsHeader)) ? Number(creditsHeader) : undefined
+      creditsLeft: creditsHeader != null && creditsHeader !== '' && Number.isFinite(Number(creditsHeader)) ? Number(creditsHeader) : undefined,
+      creditsUnlimited: creditsHeader === 'unlimited'
     };
   } catch (e) {
     if (e && e.name === 'AbortError') {
@@ -200,6 +201,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         sendResponse({
           ok: true,
           credits: Number(j.credits) || 0,
+          unlimited: !!j.unlimited,
           tokens: Number(j.tokens) || 0,
           totalSpent: Number(j.totalSpent) || 0
         });

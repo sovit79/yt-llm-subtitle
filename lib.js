@@ -1039,6 +1039,50 @@
     return headers;
   }
 
+  // Canonical option value for a caption track language: region variants
+  // collapse to the base language (en-US -> en), except Chinese script
+  // variants which are distinct subtitle languages (zh-Hant stays).
+  function canonicalSourceLang(code) {
+    const raw = String(code || '').trim().toLowerCase().replace(/_/g, '-');
+    if (!raw) return '';
+    if (raw === 'zh-hant' || raw === 'zh-tw' || raw === 'zh-hk') return 'zh-Hant';
+    return normalizeLang(raw);
+  }
+
+  // Options for the source-language picker: only languages this video
+  // actually has caption tracks for, deduped. asr=true when every track
+  // of that language is auto-generated; hasAsr when at least one is.
+  function sourceLangOptions(tracks) {
+    const byLang = new Map();
+    for (const t of tracks || []) {
+      if (!t || !t.languageCode) continue;
+      const value = canonicalSourceLang(t.languageCode);
+      if (!value) continue;
+      const isAsr = t.kind === 'asr';
+      const hit = byLang.get(value);
+      if (hit) {
+        hit.hasAsr = hit.hasAsr || isAsr;
+        hit.asr = hit.asr && isAsr;
+      } else {
+        byLang.set(value, { value, asr: isAsr, hasAsr: isAsr });
+      }
+    }
+    return [...byLang.values()];
+  }
+
+  // Which option to show selected for a saved sourceLang. A saved language
+  // this video has no track for falls back to 'auto' for display only; the
+  // saved setting itself is left untouched by the caller.
+  function pickSourceLangOptionValue(options, saved) {
+    const list = options || [];
+    if (!saved || saved === 'auto') return 'auto';
+    const exact = list.find((o) => o.value.toLowerCase() === String(saved).toLowerCase());
+    if (exact) return exact.value;
+    const canon = canonicalSourceLang(saved);
+    const hit = list.find((o) => o.value === canon);
+    return hit ? hit.value : 'auto';
+  }
+
   root.YTSubLib = {
     normalizeLang,
     buildEndpoint,
@@ -1067,6 +1111,9 @@
     inferSourceLanguage,
     parseTranscriptPanel,
     isOpencodeEndpoint,
-    buildRequestHeaders
+    buildRequestHeaders,
+    canonicalSourceLang,
+    sourceLangOptions,
+    pickSourceLangOptionValue
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

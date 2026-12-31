@@ -220,6 +220,7 @@
     status: '준비 중…',
     statusKind: 'idle',
     creditsLeft: null,
+    creditsUnlimited: false,
     estimateOnly: false
   };
   let currentJobId = null;
@@ -854,6 +855,7 @@
     lastPayload = null;
     lastRenderKey = '';
     setProgressText('');
+    rebuildSourceLangOptions();
     updateTrackHint();
   }
 
@@ -925,6 +927,7 @@
     state.title = (payload && payload.title) || document.title;
     state.tracks = tracks;
     state.defaultAudioLanguage = (payload && payload.defaultAudioLanguage) || '';
+    rebuildSourceLangOptions();
 
     if (!tracks.length) {
       state.track = null;
@@ -1101,6 +1104,7 @@
     const resumeNote = resumedCount ? ` · 이미 ${resumedCount}줄 완료` : '';
     const translations = state.translations.slice();
     let done = 0;
+    let completedLines = 0;
     let failed = null;
     let next = 0;
 
@@ -1163,8 +1167,12 @@
           await sleep(/HTTP 429/.test(lastErr) ? 2500 * (attempt + 1) : 900);
           continue;
         }
-        if (typeof resp.creditsLeft === 'number' && Number.isFinite(resp.creditsLeft)) {
+        if (resp.creditsUnlimited) {
+          state.creditsUnlimited = true;
+          updateCreditInfo();
+        } else if (typeof resp.creditsLeft === 'number' && Number.isFinite(resp.creditsLeft)) {
           state.creditsLeft = resp.creditsLeft;
+          state.creditsUnlimited = false;
           updateCreditInfo();
         }
         const parsed = L.parseLLMResponse(resp.content, expectedLocal);
@@ -1223,11 +1231,13 @@
           failedChunks.push(idx);
         }
         done++;
+        completedLines = pendingIdx.reduce((n, i) => n + (translations[i] ? 1 : 0), 0);
+        const remainingLines = pendingIdx.length - completedLines;
         state.translations = translations;
         lastRenderKey = '';
         queueSavePartial(cacheKey, cues, translations);
-        setStatus(`번역 중… ${done}/${chunks.length}묶음 · 남은 ${pendingIdx.length}줄${resumeNote}${priorityNote}`, 'busy');
-        setProgressText(`AI 자막 번역 중… ${done}/${chunks.length}묶음 · 남은 ${pendingIdx.length}줄${priorityNote}`);
+        setStatus(`번역 중… ${done}/${chunks.length}묶음 · 남은 ${remainingLines}줄${resumeNote}${priorityNote}`, 'busy');
+        setProgressText(`AI 자막 번역 중… ${done}/${chunks.length}묶음 · 남은 ${remainingLines}줄${priorityNote}`);
       }
     }
 
@@ -1663,7 +1673,7 @@
         <section>
           <h4>언어 · 스타일</h4>
           <div class="grid2">
-            <label class="field">원본 자막 언어<select id="sourceLang">${opts(LANGS, DEFAULTS.sourceLang)}</select></label>
+            <label class="field">원본 자막 언어<select id="sourceLang">${opts([LANGS[0]], DEFAULTS.sourceLang)}</select></label>
             <label class="field">번역 언어<select id="targetLang">${opts(targetOptions, DEFAULTS.targetLang)}</select></label>
           </div>
           <label class="field" style="margin-top:8px">번역 스타일
@@ -1843,7 +1853,7 @@
     q('#apiUrl').value = settings.apiUrl;
     q('#model').value = settings.model;
     q('#apiKey').value = settings.apiKey;
-    q('#sourceLang').value = settings.sourceLang;
+    rebuildSourceLangOptions();
     q('#targetLang').value = settings.targetLang;
     q('#translationStyle').value = settings.translationStyle;
     q('#styleCustom').value = settings.styleCustom;
@@ -2517,6 +2527,29 @@
     q('#closeBtn').addEventListener('click', () => closePanel());
   }
 
+  // Source-language picker shows only languages this video actually has
+  // caption tracks for (plus auto). A saved language with no track here is
+  // displayed as auto; the saved setting is not overwritten.
+  function rebuildSourceLangOptions() {
+    const sel = q('#sourceLang');
+    if (!sel) return;
+    const options = L.sourceLangOptions(state.tracks);
+    const selected = L.pickSourceLangOptionValue(options, settings.sourceLang);
+    sel.textContent = '';
+    const add = (value, label) => {
+      const o = document.createElement('option');
+      o.value = value;
+      o.textContent = label;
+      sel.appendChild(o);
+    };
+    add('auto', LANGS[0][1]);
+    for (const o of options) {
+      const suffix = o.asr ? ' (자동 자막)' : o.hasAsr ? ' (자동 자막 포함)' : '';
+      add(o.value, langLabel(o.value) + suffix);
+    }
+    sel.value = selected;
+  }
+
   function updateTrackHint() {
     const el = q('#trackHint');
     if (!el) return;
@@ -2623,12 +2656,17 @@
         if (startInPending < 0) startInPending = 0;
         const pendingCues = pendingIdx.map((i) => ({ text: cues[i].text }));
         const chunkCount = L.buildChunkPlan(pendingCues, startInPending, MAX_CHUNK_CUES, MAX_CHUNK_CHARS).length;
-        parts.push(`예상 비용: 약 ${chunkCount}크레딧 (미번역 ${pendingIdx.length}줄 · ${chunkCount}묶음)`);
+        parts.push(
+          state.creditsUnlimited
+            ? `미번역 ${pendingIdx.length}줄 · ${chunkCount}묶음`
+            : `예상 비용: 약 ${chunkCount}크레딧 (미번역 ${pendingIdx.length}줄 · ${chunkCount}묶음)`
+        );
       } else {
         parts.push('번역 완료 — 추가 크레딧 없음');
       }
     }
-    if (state.creditsLeft != null) parts.push(`잔액 ${Number(state.creditsLeft).toLocaleString()}크레딧`);
+    if (state.creditsUnlimited) parts.push('무한사용');
+    else if (state.creditsLeft != null) parts.push(`잔액 ${Number(state.creditsLeft).toLocaleString()}크레딧`);
     el.textContent = parts.map((x) => trDyn(x)).join(' · ');
     el.style.display = parts.length ? '' : 'none';
   }
@@ -2648,6 +2686,7 @@
       });
       if (r && r.ok && typeof r.credits === 'number') {
         state.creditsLeft = r.credits;
+        state.creditsUnlimited = !!r.unlimited;
         updateCreditInfo();
       }
     } catch (e) {

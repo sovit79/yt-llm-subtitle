@@ -565,6 +565,28 @@ assert.equal(salv.map[0], '안녕');
 assert.equal(salv.map[1], '세상');
 assert.deepEqual(salv.missing, [2]);
 
+// --- v1.10.3: source-language options come from actual tracks only ---------
+const trackOpts = L.sourceLangOptions([
+  { languageCode: 'zh-Hant', kind: '' },
+  { languageCode: 'en', kind: 'asr' },
+  { languageCode: 'en-US', kind: '' },
+  { languageCode: 'es', kind: 'asr' },
+  { languageCode: 'ko', kind: '' },
+  { languageCode: '', kind: '' },
+  null
+]);
+assert.deepEqual(trackOpts.map((o) => o.value), ['zh-Hant', 'en', 'es', 'ko'], 'deduped track languages only');
+assert.equal(trackOpts.find((o) => o.value === 'es').asr, true, 'asr-only language marked');
+assert.equal(trackOpts.find((o) => o.value === 'en').asr, false, 'manual+asr is not asr-only');
+assert.equal(trackOpts.find((o) => o.value === 'en').hasAsr, true);
+assert.deepEqual(L.sourceLangOptions([]), [], 'no tracks -> no options (auto only in UI)');
+assert.equal(L.pickSourceLangOptionValue(trackOpts, 'es'), 'es');
+assert.equal(L.pickSourceLangOptionValue(trackOpts, 'en-US'), 'en', 'region variant matches base option');
+assert.equal(L.pickSourceLangOptionValue(trackOpts, 'ja'), 'auto', 'saved lang without track displays auto');
+assert.equal(L.pickSourceLangOptionValue(trackOpts, 'auto'), 'auto');
+assert.equal(L.canonicalSourceLang('zh-TW'), 'zh-Hant');
+assert.equal(L.canonicalSourceLang('pt-BR'), 'pt');
+
 // --- manifest sanity --------------------------------------------------------
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 assert.equal(manifest.manifest_version, 3);
