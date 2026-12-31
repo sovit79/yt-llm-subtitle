@@ -1,6 +1,6 @@
 # 개인정보 처리방침 — 유튜브 자막 번역 말투 8종 - 내 LLM으로 다시 번역
 
-시행일: [공개 게시일 — 미게시, 공개 전 확정]
+시행일: 2027-01-01
 
 이 확장 프로그램은 사용자가 직접 연결하는 LLM API 방식과 선택형 선불 크레딧 방식을 제공합니다. 두 방식의 데이터 흐름이 다릅니다. `미확인`으로 표시된 항목은 공개 전에 확정해 채워야 합니다.
 
@@ -13,6 +13,7 @@
 ## 2. 선불 크레딧을 사용하는 방식
 
 - 번역할 자막과 모델 요청은 개발자가 운영하는 Cloudflare Worker 프록시(`https://yt-llm-subtitle-proxy.sovit79.workers.dev`)로 전송되고, 프록시가 OpenCode Inference(`https://opencode.ai/inference/go/openai/v1/chat/completions`)로 전달합니다. 크레딧 라이선스 키도 요청 인증을 위해 프록시에 전송됩니다.
+- 크레딧 충전은 확장 패널의 '크레딧 충전 페이지 열기' 링크로 여는 결제 페이지(`https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy`)에서 PayApp(원화) 또는 PayPal(USD)로 진행하며, 링크에는 유입 표식(`utm_source=ext&utm_medium=in-extension&utm_campaign=yt-llm-subtitle&utm_content=panel_buy`)이 붙습니다. 결제 페이지에서 입력한 이메일 주소는 라이선스 키 발급·재발송에 사용됩니다.
 - 프록시는 17개 모델 ID를 허용하며 기본 모델은 `deepseek-v4.1-flash`입니다. 사용자가 고른 모델에 따라 OpenCode가 해당 모델 제공자에게 요청을 전달합니다.
 - OpenCode(Anomaly Innovations, Inc., 미국)는 자체 개인정보처리방침에서 프롬프트를 상위 모델 제공자에게 전달하며 OpenCode가 저장하지 않는다고 밝히고 있습니다(호스팅 에이전트 제품 제외 — 이 확장은 해당하지 않음). 모델 제공자별 보유기간은 모델마다 다릅니다.
 - Vercel 대체(폴백) 경로는 운영 서버에 설정되어 있습니다(2027-01-01 확인). OpenCode가 HTTP 402 또는 429를 반환하면 같은 번역 요청이 Vercel AI Gateway(`https://ai-gateway.vercel.sh/v1/chat/completions`, 모델 `deepseek/deepseek-v4.1-flash`)로 다시 전송되고, 그 뒤 실제 추론은 해당 모델 제공자가 처리합니다.
@@ -62,7 +63,7 @@
 
 This extension offers two data paths. In your-own-key mode, settings, the user-provided API key, cache, and progress stay in the browser extension's local storage; caption text is sent to the LLM endpoint selected by the user, not through the developer's proxy.
 
-In prepaid-credit mode, caption requests pass through the developer's Cloudflare Worker (`yt-llm-subtitle-proxy.sovit79.workers.dev`) to OpenCode Inference (Anomaly Innovations, Inc., United States), which forwards prompts to the selected model provider. The proxy allows 17 model IDs and defaults to `deepseek-v4.1-flash`. A Vercel AI Gateway fallback (Vercel Inc., United States, model `deepseek/deepseek-v4.1-flash`) is configured in production and is used when OpenCode returns HTTP 402 or 429; the production health endpoint confirmed the fallback key is configured (2027-01-01). OpenCode states that prompts are passed to the upstream model provider and not stored by OpenCode; per-model provider retention varies.
+In prepaid-credit mode, caption requests pass through the developer's Cloudflare Worker (`yt-llm-subtitle-proxy.sovit79.workers.dev`) to OpenCode Inference (Anomaly Innovations, Inc., United States), which forwards prompts to the selected model provider. The proxy allows 17 model IDs and defaults to `deepseek-v4.1-flash`. A Vercel AI Gateway fallback (Vercel Inc., United States, model `deepseek/deepseek-v4.1-flash`) is configured in production and is used when OpenCode returns HTTP 402 or 429; the production health endpoint confirmed the fallback key is configured (2027-01-01). OpenCode states that prompts are passed to the upstream model provider and not stored by OpenCode; per-model provider retention varies. The extension links to the credit top-up page (`https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=ext&utm_medium=in-extension&utm_campaign=yt-llm-subtitle&utm_content=panel_buy`), where payment is made via PayApp (KRW) or PayPal (USD).
 
 The credit service stores a SHA-256 license-key hash, credit ledger, aggregate token usage, timestamps, and status. Operational logs may include request status, model, token usage, credit charge/balance, and part of the license hash; Workers Logs are retained for up to 7 days per Cloudflare documentation. Purchase and key-resend records may include the buyer's email, an email hash, an AES-GCM encrypted license key, order/payment metadata, provider references, UTM data, the requesting browser class, and the last four digits of a PayApp phone number. The full phone number is sent to PayApp (UDID Co., Ltd., Korea) for the payment request; PayPal receives the amount, currency, item name and order ID.
 
