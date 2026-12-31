@@ -1113,6 +1113,7 @@
     setProgressText(`AI 자막 번역 중… 0/${chunks.length}묶음 · 남은 ${pendingIdx.length}줄${priorityNote}`);
 
     const failedChunks = [];
+    let lastChunkError = '';
 
     async function translateIndices(indices, depth) {
       const localChunk = indices.map((gi, j) => ({ i: j, text: cues[gi].text }));
@@ -1218,7 +1219,10 @@
             const v = translated[i];
             if (typeof v === 'string' && v) translations[i] = v;
           }
-          if (indices.some((i) => !translations[i])) failedChunks.push(idx);
+          if (indices.some((i) => !translations[i])) {
+            failedChunks.push(idx);
+            lastChunkError = '일부 줄 번역 누락';
+          }
         } catch (e) {
           if (isStale()) return;
           const em = String((e && e.message) || e);
@@ -1229,6 +1233,7 @@
           // One bad chunk no longer kills the rest of the video; the
           // missing lines stay pending and resume on the next run.
           failedChunks.push(idx);
+          lastChunkError = em;
         }
         done++;
         completedLines = pendingIdx.reduce((n, i) => n + (translations[i] ? 1 : 0), 0);
@@ -1236,8 +1241,17 @@
         state.translations = translations;
         lastRenderKey = '';
         queueSavePartial(cacheKey, cues, translations);
-        setStatus(`번역 중… ${done}/${chunks.length}묶음 · 남은 ${remainingLines}줄${resumeNote}${priorityNote}`, 'busy');
-        setProgressText(`AI 자막 번역 중… ${done}/${chunks.length}묶음 · 남은 ${remainingLines}줄${priorityNote}`);
+        const failNote = failedChunks.length
+          ? ` · 실패 ${failedChunks.length}묶음 (${String(lastChunkError).slice(0, 80)})`
+          : '';
+        setStatus(
+          `번역 중… ${done}/${chunks.length}묶음 · 남은 ${remainingLines}줄${failNote}${resumeNote}${priorityNote}`,
+          failedChunks.length ? 'err' : 'busy'
+        );
+        setProgressText(
+          `AI 자막 번역 중… ${done}/${chunks.length}묶음 · 남은 ${remainingLines}줄${failNote}${priorityNote}`,
+          !!failedChunks.length
+        );
       }
     }
 
@@ -1277,11 +1291,15 @@
     if (isStale()) return finishJob(jobId);
     if (failedChunks.length) {
       const left = translations.filter((t) => !t).length;
+      const allFailed = failedChunks.length >= chunks.length;
       setStatus(
-        `번역 일부 실패 · ${failedChunks.length}묶음 실패, ${left}줄 남음 — “번역 다시 실행”을 누르면 남은 줄만 이어서 번역합니다.`,
+        `${allFailed ? '번역 오류' : '번역 일부 실패'} · ${failedChunks.length}/${chunks.length}묶음 실패, ${left}줄 남음 (${String(lastChunkError).slice(0, 120)}) — “번역 다시 실행”을 누르면 남은 줄만 이어서 번역합니다.`,
         'err'
       );
-      setProgressText(`번역 일부 실패 · ${left}줄 남음`, true);
+      setProgressText(
+        `${allFailed ? '번역 오류' : '번역 일부 실패'} · 실패 ${failedChunks.length}묶음 · ${left}줄 남음 (${String(lastChunkError).slice(0, 60)})`,
+        true
+      );
       finishJob(jobId, true);
       return;
     }
