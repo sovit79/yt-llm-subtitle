@@ -648,9 +648,39 @@
     if (!s || s.length <= 1) return [];
     const hasSpace = /\s/.test(s);
     const hasCJK = /[\u1100-\u11ff\u2e80-\u9fff\uff00-\uffef]/.test(s);
-    if (hasSpace && (hasCJK || s.length > Math.max(12, limit || 48))) {
-      const phrases = s.split(/\s+/).filter(Boolean);
-      if (phrases.length > 1) return phrases;
+    // Only CJK rows use spaces as phrase separators. For space-separated
+    // languages (es/en/...) every word would become a "phrase" and the
+    // translation was cut into 1-2 character slices.
+    if (hasSpace && hasCJK) {
+      const raw = s.split(/\s+/).filter(Boolean);
+      if (raw.length <= 1) return [];
+      const phrases = [];
+      for (const p of raw) {
+        const last = phrases[phrases.length - 1];
+        if (last && (last.length < 4 || p.length < 2)) {
+          phrases[phrases.length - 1] = last + ' ' + p;
+        } else {
+          phrases.push(p);
+        }
+      }
+      if (phrases.length > 1 && phrases[phrases.length - 1].length < 4) {
+        const tail = phrases.pop();
+        phrases[phrases.length - 1] += ' ' + tail;
+      }
+      // Cap slices so a long row cannot fragment the translation.
+      while (phrases.length > 4) {
+        let best = 0;
+        for (let i = 1; i < phrases.length - 1; i++) {
+          if (
+            phrases[i].length + phrases[i + 1].length <
+            phrases[best].length + phrases[best + 1].length
+          ) {
+            best = i;
+          }
+        }
+        phrases.splice(best, 2, phrases[best] + ' ' + phrases[best + 1]);
+      }
+      return phrases.length > 1 ? phrases : [];
     }
     return [];
   }
@@ -829,7 +859,22 @@
         /* try next candidate */
       }
     }
-    if (!parsed) return { ok: false, error: 'LLM 응답을 JSON으로 해석하지 못했습니다.' };
+    if (!parsed) {
+      // Truncated output (quota/rate-limit cut mid-array): salvage the
+      // complete {"i":..,"t":..} items so the caller can retry only the rest.
+      const salvaged = [];
+      const objRe = /\{[^{}]*"i"\s*:\s*\d+[^{}]*\}/g;
+      let m;
+      while ((m = objRe.exec(s))) {
+        try {
+          salvaged.push(JSON.parse(m[0]));
+        } catch (e) {
+          /* skip broken item */
+        }
+      }
+      if (salvaged.length) parsed = salvaged;
+      else return { ok: false, error: 'LLM 응답을 JSON으로 해석하지 못했습니다.' };
+    }
 
     const map = {};
     for (const item of parsed) {
@@ -845,7 +890,12 @@
       if (typeof map[i] !== 'string' || !map[i]) missing.push(i);
     }
     if (missing.length) {
-      return { ok: false, error: `번역 응답에 빠진 줄이 있습니다: ${missing.slice(0, 5).join(', ')}` };
+      return {
+        ok: false,
+        error: `번역 응답에 빠진 줄이 있습니다: ${missing.slice(0, 5).join(', ')}`,
+        map,
+        missing
+      };
     }
     return { ok: true, map };
   }

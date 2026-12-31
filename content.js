@@ -196,12 +196,12 @@
   const PARTIAL_KEY = 'ytSubPartial';
   const SETTINGS_KEY = 'ytSubSettings';
   const MAX_CACHE_ENTRIES = 12;
-  const MAX_CHUNK_CUES = 48;
+  const MAX_CHUNK_CUES = 32;
   const STORE_URL = 'https://chromewebstore.google.com/detail/lcnnjnpklglmiialealiahhmibmnjadf';
   const REVIEW_URL = STORE_URL + '/reviews';
   const RATE_KEY = 'ytSubRateState';
-  const MAX_CHUNK_CHARS = 4200;
-  const TRANSLATE_CONCURRENCY = 6;
+  const MAX_CHUNK_CHARS = 3000;
+  const TRANSLATE_CONCURRENCY = 3;
 
   // ---------------------------------------------------------------------------
   // State
@@ -1108,96 +1108,126 @@
     setStatus(`번역 준비 중… 남은 ${pendingIdx.length}줄 · ${chunks.length}묶음${resumeNote}${priorityNote}`, 'busy');
     setProgressText(`AI 자막 번역 중… 0/${chunks.length}묶음 · 남은 ${pendingIdx.length}줄${priorityNote}`);
 
+    const failedChunks = [];
+
+    async function translateIndices(indices, depth) {
+      const localChunk = indices.map((gi, j) => ({ i: j, text: cues[gi].text }));
+      const expectedLocal = indices.map((_, j) => j);
+      const messages = L.buildMessages(localChunk, targetName, sourceName, styleSpec);
+      let lastErr = '';
+      let maxAttempts = 2;
+      const salvaged = {};
+
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        if (isStale() || failed) throw new Error(lastErr || 'cancelled');
+        if (!hasExtensionContext()) {
+          throw new Error('확장 연결이 끊겼습니다. 유튜브 페이지를 새로고침(F5)한 뒤 다시 시도하세요.');
+        }
+        let resp = null;
+        try {
+          resp = await chrome.runtime.sendMessage({
+            type: 'LLM_TRANSLATE',
+            payload: {
+              apiUrl: jobSettings.apiUrl,
+              apiKey: jobSettings.apiKey,
+              model: jobSettings.model,
+              messages,
+              jobId
+            }
+          });
+        } catch (e) {
+          const em = String((e && e.message) || e);
+          if (
+            !hasExtensionContext() ||
+            /Extension context invalidated|Cannot read properties of undefined|reading 'sendMessage'|undefined.*sendMessage/i.test(em)
+          ) {
+            resp = {
+              ok: false,
+              error: '확장 연결이 끊겼습니다. 유튜브 페이지를 새로고침(F5)한 뒤 다시 시도하세요.'
+            };
+          } else {
+            resp = { ok: false, error: '확장 백그라운드 통신 실패: ' + em };
+          }
+        }
+        if (isStale()) throw new Error('cancelled');
+        if (!resp || !resp.ok) {
+          lastErr = (resp && resp.error) || 'LLM 응답이 없습니다.';
+          if (/Failed to fetch|연결하지 못했습니다|NetworkError|Load failed/i.test(lastErr)) {
+            maxAttempts = 3;
+            await sleep(700 * (attempt + 1));
+            continue;
+          }
+          if (/확장 연결이 끊겼습니다|Extension context invalidated/i.test(lastErr)) break;
+          if (/HTTP 401|HTTP 402|HTTP 403|HTTP 404|HTTP 422|API 키|모델 이름|API 주소|Insufficient Balance|insufficient_balance|quota|credit/i.test(lastErr)) break;
+          // 429 / 5xx / timeout: back off, then split below if still failing.
+          await sleep(/HTTP 429/.test(lastErr) ? 2500 * (attempt + 1) : 900);
+          continue;
+        }
+        if (typeof resp.creditsLeft === 'number' && Number.isFinite(resp.creditsLeft)) {
+          state.creditsLeft = resp.creditsLeft;
+          updateCreditInfo();
+        }
+        const parsed = L.parseLLMResponse(resp.content, expectedLocal);
+        if (parsed.ok) {
+          const out = {};
+          for (let j = 0; j < indices.length; j++) out[indices[j]] = parsed.map[j];
+          return out;
+        }
+        lastErr = parsed.error;
+        if (parsed.map && parsed.missing && parsed.missing.length < indices.length) {
+          for (const j of Object.keys(parsed.map)) salvaged[indices[Number(j)]] = parsed.map[j];
+          const rest = parsed.missing.map((j) => indices[j]);
+          if (rest.length && depth < 3) {
+            const tail = await translateIndices(rest, depth + 1);
+            return Object.assign({}, salvaged, tail);
+          }
+        }
+        await sleep(500);
+      }
+
+      if (Object.keys(salvaged).length) return salvaged;
+      // A big chunk that keeps failing (truncated JSON, upstream cut) is
+      // retried as two halves instead of failing the whole video.
+      const fatal = /HTTP 401|HTTP 402|HTTP 403|HTTP 404|HTTP 422|API 키|모델 이름|API 주소|Insufficient Balance|insufficient_balance|quota|credit|확장 연결이 끊겼습니다/i.test(lastErr);
+      if (!fatal && indices.length > 8 && depth < 3 && !isStale() && !failed) {
+        const half = Math.ceil(indices.length / 2);
+        const a = await translateIndices(indices.slice(0, half), depth + 1);
+        const b = await translateIndices(indices.slice(half), depth + 1);
+        return Object.assign({}, a, b);
+      }
+      throw new Error(lastErr || '번역에 실패했습니다.');
+    }
+
     async function worker() {
       while (true) {
         if (isStale() || failed) return;
         const idx = next++;
         if (idx >= chunks.length) return;
         const indices = chunks[idx];
-        // Use local 0..n-1 indexes inside each chunk (models follow small
-        // sequential indexes far more reliably) and map results back.
-        const localChunk = indices.map((gi, j) => ({ i: j, text: cues[gi].text }));
-        const expectedLocal = indices.map((_, j) => j);
-        const messages = L.buildMessages(localChunk, targetName, sourceName, styleSpec);
-        let translated = null;
-        let lastErr = '';
-        let maxAttempts = 2;
-
-        for (let attempt = 0; attempt < maxAttempts; attempt++) {
-          if (isStale() || failed) return;
-          if (!hasExtensionContext()) {
-            lastErr = '확장 연결이 끊겼습니다. 유튜브 페이지를 새로고침(F5)한 뒤 다시 시도하세요.';
-            break;
+        try {
+          const translated = await translateIndices(indices, 0);
+          for (const i of indices) {
+            const v = translated[i];
+            if (typeof v === 'string' && v) translations[i] = v;
           }
-          let resp = null;
-          try {
-            resp = await chrome.runtime.sendMessage({
-              type: 'LLM_TRANSLATE',
-              payload: {
-                apiUrl: jobSettings.apiUrl,
-                apiKey: jobSettings.apiKey,
-                model: jobSettings.model,
-                messages,
-                jobId
-              }
-            });
-          } catch (e) {
-            const em = String((e && e.message) || e);
-            if (
-              !hasExtensionContext() ||
-              /Extension context invalidated|Cannot read properties of undefined|reading 'sendMessage'|undefined.*sendMessage/i.test(em)
-            ) {
-              resp = {
-                ok: false,
-                error: '확장 연결이 끊겼습니다. 유튜브 페이지를 새로고침(F5)한 뒤 다시 시도하세요.'
-              };
-            } else {
-              resp = { ok: false, error: '확장 백그라운드 통신 실패: ' + em };
-            }
-          }
+          if (indices.some((i) => !translations[i])) failedChunks.push(idx);
+        } catch (e) {
           if (isStale()) return;
-          if (!resp || !resp.ok) {
-            lastErr = (resp && resp.error) || 'LLM 응답이 없습니다.';
-            if (/Failed to fetch|연결하지 못했습니다|NetworkError|Load failed/i.test(lastErr)) {
-              // One extra attempt for transient network failures.
-              maxAttempts = 3;
-              await sleep(700 * (attempt + 1));
-              continue;
-            }
-            if (/확장 연결이 끊겼습니다|Extension context invalidated/i.test(lastErr)) break;
-            if (/HTTP 401|HTTP 402|HTTP 403|HTTP 404|HTTP 422|API 키|모델 이름|API 주소|시간 초과|Insufficient Balance|insufficient_balance|quota|credit/i.test(lastErr)) break;
-            await sleep(900);
-            continue;
+          const em = String((e && e.message) || e);
+          if (/HTTP 401|HTTP 402|HTTP 403|Insufficient Balance|insufficient_balance|quota|credit|확장 연결이 끊겼습니다/i.test(em)) {
+            failed = em;
+            return;
           }
-          if (typeof resp.creditsLeft === 'number' && Number.isFinite(resp.creditsLeft)) {
-            state.creditsLeft = resp.creditsLeft;
-            updateCreditInfo();
-          }
-          const parsed = L.parseLLMResponse(resp.content, expectedLocal);
-          if (parsed.ok) {
-            translated = {};
-            for (let j = 0; j < indices.length; j++) translated[indices[j]] = parsed.map[j];
-            break;
-          }
-          lastErr = parsed.error;
-          await sleep(500);
-        }
-
-        if (isStale()) return;
-        if (!translated) {
-          failed = lastErr || '번역에 실패했습니다.';
-          return;
-        }
-        for (const i of indices) {
-          const v = translated[i];
-          translations[i] = typeof v === 'string' && v ? v : cues[i].text;
+          // One bad chunk no longer kills the rest of the video; the
+          // missing lines stay pending and resume on the next run.
+          failedChunks.push(idx);
         }
         done++;
         state.translations = translations;
         lastRenderKey = '';
         queueSavePartial(cacheKey, cues, translations);
         setStatus(`번역 중… ${done}/${chunks.length}묶음 · 남은 ${pendingIdx.length}줄${resumeNote}${priorityNote}`, 'busy');
-        setProgressText(`AI 자막 번역 중… ${done}/${chunks.length}묶음 · 남은 ${pendingIdx.length}줄${resumeNote}${priorityNote}`);
+        setProgressText(`AI 자막 번역 중… ${done}/${chunks.length}묶음 · 남은 ${pendingIdx.length}줄${priorityNote}`);
       }
     }
 
@@ -1235,6 +1265,16 @@
     lastRenderKey = '';
     await partialSaveChain.catch(() => {});
     if (isStale()) return finishJob(jobId);
+    if (failedChunks.length) {
+      const left = translations.filter((t) => !t).length;
+      setStatus(
+        `번역 일부 실패 · ${failedChunks.length}묶음 실패, ${left}줄 남음 — “번역 다시 실행”을 누르면 남은 줄만 이어서 번역합니다.`,
+        'err'
+      );
+      setProgressText(`번역 일부 실패 · ${left}줄 남음`, true);
+      finishJob(jobId, true);
+      return;
+    }
     await saveCache(cacheKey, cues, translations);
     if (isStale()) return finishJob(jobId);
     await clearPartial(cacheKey);

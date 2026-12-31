@@ -542,6 +542,29 @@ assert.equal(L.displaySliceAt(cutPlan, 211500).index, 0);
 assert.equal(L.displaySliceAt(cutPlan, 213000).index, 1);
 assert.equal(L.displaySliceAt(cutPlan, 218000).index, 2);
 
+// --- v1.10.2: space-separated originals must not fragment the translation ---
+const esPlan = L.buildDisplayPlan(
+  { start: 0, end: 8000, text: 'Me portaré muy bien y volveré a la montaña del pino lobo esta noche' },
+  '착하게 있을게요 오늘 밤 늑대소나무산으로 돌아갈게요',
+  48
+);
+assert.equal(esPlan.count, 1, 'Spanish word-spaced original stays one slice');
+assert.equal(L.displaySliceAt(esPlan, 4000).tr, '착하게 있을게요 오늘 밤 늑대소나무산으로 돌아갈게요');
+// CJK one-character phrases merge instead of slicing per character
+const zhTinyPlan = L.buildDisplayPlan(
+  { start: 0, end: 6000, text: '我 来 了 朋 友 们 快 走 吧' },
+  '나 왔어 친구들 빨리 가자',
+  48
+);
+assert.ok(zhTinyPlan.count <= 2, 'tiny CJK phrases merge, got ' + zhTinyPlan.count);
+for (const t of zhTinyPlan.trans) assert.ok(t.length >= 4, 'no 1-char slice: ' + t);
+// truncated JSON salvages complete items and reports the missing tail
+const salv = L.parseLLMResponse('[{"i":0,"t":"안녕"},{"i":1,"t":"세상"},{"i":2,"t":"잘', [0, 1, 2]);
+assert.equal(salv.ok, false);
+assert.equal(salv.map[0], '안녕');
+assert.equal(salv.map[1], '세상');
+assert.deepEqual(salv.missing, [2]);
+
 // --- manifest sanity --------------------------------------------------------
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 assert.equal(manifest.manifest_version, 3);
