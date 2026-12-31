@@ -613,4 +613,13 @@ for (const size of ['16', '32', '48', '128']) {
   assert.ok(fs.existsSync(path.join(root, 'icons', `icon${size}.png`)));
 }
 
+// --- T2735: cost copy uses the token rate (no 11 credits/hour in panel/i18n) ---
+const contentSrc = fs.readFileSync(path.join(root, 'content.js'), 'utf8');
+assert.ok(!contentSrc.includes('1시간 ≈ 11크레딧'), 'content.js cost copy uses token rate');
+assert.ok(contentSrc.includes('비용 감각: 토큰 1K당 0.2크레딧'), 'content.js token-rate line present');
+const i18nSrc = fs.readFileSync(path.join(root, 'i18n-data.js'), 'utf8');
+assert.ok(!i18nSrc.includes('비용 감각: 1시간 ≈ 11크레딧'), 'i18n cost key uses token rate');
+assert.ok(!i18nSrc.includes(': 19분 강연 338줄'), 'i18n measured-frag key replaced');
+assert.ok(!i18nSrc.includes('1시간 ≈ 11크레딧'), 'no 11 credits/hour string in i18n values');
+
 console.log('ALL LIB TESTS PASSED');
