@@ -149,7 +149,7 @@
     </div>
     <div class="card">
       <h3>1 credit ≈ ₩1</h3>
-      <p>Each subtitle batch (about 48 lines) uses <span class="k">at least 1 credit</span>; longer batches cost a little more. The pricing page puts a typical translation at about <span class="k">$0.0075 per hour of video</span> using credits.</p>
+      <p>Credits are charged by tokens used: <span class="k">0.2 credit per 1K tokens</span>, with a minimum of 1 credit per request. The pricing page puts a typical translation at about <span class="k">$0.0075 per hour of video</span> using credits.</p>
     </div>
   </div>
 
@@ -235,7 +235,7 @@
         </tr>
         <tr>
           <th scope="row">What burns the balance</th>
-          <td>Caption lines sent to the LLM: about 48 lines per credit, so cost follows the video’s line count, not its runtime.</td>
+          <td>The LLM input is billed per token (0.2 credit per 1K tokens, minimum 1 credit per request), so cost follows how much caption text a video has, not just its runtime.</td>
           <td>Your provider’s token pricing applies to the lines sent.</td>
           <td>Usually a flat monthly fee regardless of how many lines you translate that month.</td>
         </tr>
