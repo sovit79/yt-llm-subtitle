@@ -621,5 +621,8 @@ const i18nSrc = fs.readFileSync(path.join(root, 'i18n-data.js'), 'utf8');
 assert.ok(!i18nSrc.includes('비용 감각: 1시간 ≈ 11크레딧'), 'i18n cost key uses token rate');
 assert.ok(!i18nSrc.includes(': 19분 강연 338줄'), 'i18n measured-frag key replaced');
 assert.ok(!i18nSrc.includes('1시간 ≈ 11크레딧'), 'no 11 credits/hour string in i18n values');
+const helpSrc = fs.readFileSync(path.join(root, 'help.html'), 'utf8');
+assert.ok(!helpSrc.includes('1시간 ≈ 11크레딧'), 'help.html has no 11 credits/hour string');
+assert.ok(helpSrc.includes('토큰 1K당 0.2크레딧'), 'help.html token-rate wording present');
 
 console.log('ALL LIB TESTS PASSED');
