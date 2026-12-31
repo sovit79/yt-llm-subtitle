@@ -177,7 +177,7 @@
 <p>An extension does not replace ChatGPT with something different. It points the same kind of model at the captions for you.</p>
 <p>yt-llm-subtitle is a Chrome extension that takes an OpenAI-compatible API key and translates the video's caption track on the page. It works with 34 providers that speak the OpenAI Chat Completions format, including OpenAI, DeepSeek, Google Gemini, OpenRouter, Qwen, NVIDIA NIM, Hugging Face and Ollama Cloud. Anthropic, Bedrock and Vertex are excluded because they do not use that request shape.</p>
 <p>Install it from the Chrome Web Store, paste a key, and the translation appears over the video. There is a mode for original plus translation, a translation-only mode, and an original-only mode that does not call the model at all.</p>
-<p>If you do not have a key, the same extension can use a credit balance. On its landing page the rate is listed as 1 credit ≈ ₩1 (about $0.00075), with a minimum of 1 credit per subtitle batch (~48 lines) — about 11 credits per hour of video. A $5 top-up gives 6,000 credits, and unused credits are refundable within 7 days of purchase. That is pay-as-you-go, not a subscription.</p>
+<p>If you do not have a key, the same extension can use a credit balance. On its landing page the rate is listed as 1 credit ≈ ₩1 (about $0.00075) and 0.2 credits per 1K tokens (minimum 1 credit per request) — about 11 credits per hour of video. A $5 top-up gives 6,000 credits, and unused credits are refundable within 7 days of purchase. That is pay-as-you-go, not a subscription.</p>
 <p>The extension's README also says what it does not do: it only translates videos that already have a source caption track, including YouTube auto-captions, and it does not transcribe audio into new captions. That is the same limit the ChatGPT method has. If a video has no captions, neither route works.</p>
 
 </section>
@@ -230,7 +230,7 @@
     <summary>Is an extension better than ChatGPT?</summary>
     <p>For watching many videos, yes: no pasting, no re-upload, and the translation stays on screen. For one clean subtitle file to publish, ChatGPT is simpler. The <a href="https://sovit79.github.io/yt-llm-subtitle/en/?utm_source=guide&amp;utm_medium=seo&amp;utm_campaign=ytllm_chatgpt_v1&amp;utm_content=landing_end_v1">landing page</a> lists providers and pricing.</p>
   </details>
-  <p class="fine"><b>What the guide checked:</b> yt-llm-subtitle's EN landing page (34 providers, 1 credit ≈ ₩1 with a 1-credit minimum per subtitle batch (~48 lines), $5 for 6,000 credits, refunds within 7 days, captions-only limit) checked on 2026-12-26; the token rate (0.2 credits per 1,000 tokens) is from the service's /health response (creditRatePer1kTokens), checked on 2026-12-26; Human Science's ChatGPT subtitle workflow post; Transkripe's note on timing and format risk; VEED's guide on auto-translate and extension limits.</p>
+  <p class="fine"><b>What the guide checked:</b> yt-llm-subtitle's EN landing page (34 providers, 1 credit ≈ ₩1, 0.2 credits per 1,000 tokens with a 1-credit minimum per request, $5 for 6,000 credits, refunds within 7 days, captions-only limit) checked on 2026-12-26; the token rate (0.2 credits per 1,000 tokens) is from the service's /health response (creditRatePer1kTokens), checked on 2026-12-26; Human Science's ChatGPT subtitle workflow post; Transkripe's note on timing and format risk; VEED's guide on auto-translate and extension limits.</p>
 
 </section>
 
