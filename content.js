@@ -1816,6 +1816,28 @@
       }
     }
 
+    // Clicking anywhere outside the panel (and outside our floating
+    // buttons) closes it, so the X button is not the only way out.
+    // Capture phase + composedPath: clicks inside either shadow host
+    // (panel controls, dropdowns, fab, subtitle toggle) never close it.
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!panelOpen) return;
+        const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+        if (path.includes(panelHost) || path.includes(videoHost)) return;
+        closePanel();
+      },
+      true
+    );
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape' && panelOpen) closePanel();
+      },
+      true
+    );
+
     fabBtn.addEventListener('click', (e) => {
       e.preventDefault();
       togglePanel();
