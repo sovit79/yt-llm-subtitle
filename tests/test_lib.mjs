@@ -587,6 +587,19 @@ assert.equal(L.pickSourceLangOptionValue(trackOpts, 'auto'), 'auto');
 assert.equal(L.canonicalSourceLang('zh-TW'), 'zh-Hant');
 assert.equal(L.canonicalSourceLang('pt-BR'), 'pt');
 
+// --- v1.10.5: rating banner only after real success -----------------------
+const NOW = 1700000000000;
+assert.equal(L.rateBannerEligible({ uses: 3, successes: 1 }, NOW), true, 'uses>=3 + success shows');
+assert.equal(L.rateBannerEligible({ uses: 10, successes: 0 }, NOW), false, 'failure-only never shows');
+assert.equal(L.rateBannerEligible({ uses: 2, successes: 5 }, NOW), false, 'uses<3 hidden');
+assert.equal(L.rateBannerEligible({ uses: 3, successes: 1, clicked: true }, NOW), false, 'clicked permanent hide');
+assert.equal(L.rateBannerEligible({ uses: 3, successes: 1, snoozeUntil: NOW + 1000 }, NOW), false, 'snoozed hidden');
+assert.equal(L.rateBannerEligible({ uses: 3, successes: 1, snoozeUntil: NOW - 1000 }, NOW), true, 'snooze expired shows');
+const legacy = L.normalizeRateState({ uses: 5, dismissed: true }, NOW);
+assert.equal(legacy.dismissed, false, 'legacy dismissed migrates');
+assert.equal(legacy.snoozeUntil, NOW + L.RATE_SNOOZE_MS, 'legacy dismissed -> 7d snooze');
+assert.equal(L.rateBannerEligible({ uses: 5, successes: 1, dismissed: true }, NOW), false, 'legacy dismissed hidden during snooze');
+
 // --- manifest sanity --------------------------------------------------------
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 assert.equal(manifest.manifest_version, 3);

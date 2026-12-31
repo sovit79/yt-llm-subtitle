@@ -1083,6 +1083,31 @@
     return hit ? hit.value : 'auto';
   }
 
+  // Rating prompt state. Legacy {dismissed:true} (permanent hide in
+  // <=1.10.4) migrates to a 7-day snooze so the banner can return once.
+  const RATE_SNOOZE_MS = 7 * 86400000;
+  function normalizeRateState(raw, now) {
+    const s = Object.assign(
+      { firstSeen: 0, uses: 0, successes: 0, dismissed: false, clicked: false, snoozeUntil: 0 },
+      raw || {}
+    );
+    s.uses = Number(s.uses) || 0;
+    s.successes = Number(s.successes) || 0;
+    s.snoozeUntil = Number(s.snoozeUntil) || 0;
+    if (s.dismissed && !s.snoozeUntil) {
+      s.snoozeUntil = (Number(now) || Date.now()) + RATE_SNOOZE_MS;
+      s.dismissed = false;
+    }
+    return s;
+  }
+  // Banner only after real success: >=3 completed translations AND at
+  // least one successful chunk/completion. Failure-only users never see it.
+  function rateBannerEligible(raw, now) {
+    const s = normalizeRateState(raw, now);
+    const t = Number(now) || Date.now();
+    return !s.clicked && t >= s.snoozeUntil && s.uses >= 3 && s.successes > 0;
+  }
+
   root.YTSubLib = {
     normalizeLang,
     buildEndpoint,
@@ -1114,6 +1139,9 @@
     buildRequestHeaders,
     canonicalSourceLang,
     sourceLangOptions,
-    pickSourceLangOptionValue
+    pickSourceLangOptionValue,
+    normalizeRateState,
+    rateBannerEligible,
+    RATE_SNOOZE_MS
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

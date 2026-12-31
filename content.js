@@ -412,17 +412,18 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Rating prompt (store review banner in the settings panel)
-  // Shows only after >=3 days since first seen OR >=10 completed translations.
-  // Dismissing or clicking hides it permanently.
+  // Rating prompt (store review banner + always-visible footer stars)
+  // Banner shows only after >=3 completed translations with real success
+  // (successful chunks/completions). Closing snoozes 7 days; clicking the
+  // review link hides the banner permanently. Footer stars always show.
   // ---------------------------------------------------------------------------
-  const RATE_DEFAULT = { firstSeen: 0, uses: 0, dismissed: false, clicked: false };
+  const RATE_DEFAULT = { firstSeen: 0, uses: 0, successes: 0, dismissed: false, clicked: false, snoozeUntil: 0 };
   async function loadRateState() {
     try {
       const got = await chrome.storage.local.get({ [RATE_KEY]: RATE_DEFAULT });
-      return Object.assign({}, RATE_DEFAULT, got[RATE_KEY] || {});
+      return L.normalizeRateState(got[RATE_KEY] || {}, Date.now());
     } catch (e) {
-      return Object.assign({}, RATE_DEFAULT);
+      return L.normalizeRateState({}, Date.now());
     }
   }
   async function saveRateState(s) {
@@ -433,8 +434,20 @@
     }
   }
   async function recordTranslateUse() {
+    // Called only on completed translation, so it counts as success too.
     const s = await loadRateState();
     s.uses = (s.uses || 0) + 1;
+    s.successes = (s.successes || 0) + 1;
+    if (!s.firstSeen) s.firstSeen = Date.now();
+    await saveRateState(s);
+    maybeShowRateBar();
+  }
+  let chunkSuccessNoted = false;
+  async function recordChunkSuccess() {
+    if (chunkSuccessNoted) return;
+    chunkSuccessNoted = true;
+    const s = await loadRateState();
+    s.successes = (s.successes || 0) + 1;
     if (!s.firstSeen) s.firstSeen = Date.now();
     await saveRateState(s);
     maybeShowRateBar();
@@ -450,10 +463,7 @@
       changed = true;
     }
     if (changed) await saveRateState(s);
-    const eligible =
-      !s.clicked &&
-      !s.dismissed &&
-      (now - s.firstSeen >= 3 * 86400000 || (s.uses || 0) >= 10);
+    const eligible = L.rateBannerEligible(s, now);
     bar.hidden = !eligible;
     if (eligible) {
       try {
@@ -482,11 +492,21 @@
         bar.hidden = true;
       });
     }
+    for (const el of [q('#rateStars'), q('#rateLabel')]) {
+      if (!el) continue;
+      el.addEventListener('click', async () => {
+        const s = await loadRateState();
+        s.clicked = true;
+        await saveRateState(s);
+        if (bar) bar.hidden = true;
+      });
+    }
     if (close) {
       close.addEventListener('click', async (e) => {
         e.preventDefault();
         const s = await loadRateState();
-        s.dismissed = true;
+        s.dismissed = false;
+        s.snoozeUntil = Date.now() + L.RATE_SNOOZE_MS;
         await saveRateState(s);
         bar.hidden = true;
       });
@@ -1222,6 +1242,8 @@
           if (indices.some((i) => !translations[i])) {
             failedChunks.push(idx);
             lastChunkError = '일부 줄 번역 누락';
+          } else {
+            recordChunkSuccess();
           }
         } catch (e) {
           if (isStale()) return;
@@ -1417,6 +1439,12 @@
     .rate-text { flex: 1; min-width: 0; font-size: 12.5px; color: #ffe0ae; font-weight: 700; word-break: keep-all; }
     .rate-go { flex: none; border-color: rgba(255, 196, 92, 0.45); color: #ffd493; }
     .rate-x { flex: none; background: transparent; border: 0; color: #91a4c4; cursor: pointer; font-size: 12px; padding: 2px 4px; }
+    .rate-foot { flex: 0 0 100%; display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 1px; }
+    .rate-stars { display: inline-flex; gap: 1px; text-decoration: none; cursor: pointer; }
+    .rate-stars .st { color: #54678a; font-size: 15px; line-height: 1; transition: color 0.12s; }
+    .rate-stars:hover .st, .rate-stars:focus-visible .st { color: #ffc45c; }
+    .rate-foot a.rate-label { color: #9fb0cb; font-size: 11.5px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .rate-foot a.rate-label:hover { color: #ffd493; text-decoration: underline; }
     section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
     h4 {
       margin: 0 0 9px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em;
@@ -1765,6 +1793,10 @@
         <div class="actions">
           <button id="runBtn" class="primary" type="button">번역 다시 실행</button>
           <button id="clearCacheBtn" class="ghost" type="button">캐시 삭제</button>
+          <div class="rate-foot">
+            <a class="rate-stars" id="rateStars" href="${REVIEW_URL}" target="_blank" rel="noopener" title="스토어에서 별점 남기기" aria-label="스토어에서 별점 남기기"><span class="st">★</span><span class="st">★</span><span class="st">★</span><span class="st">★</span><span class="st">★</span></a>
+            <a class="rate-label" id="rateLabel" href="${REVIEW_URL}" target="_blank" rel="noopener">별점</a>
+          </div>
           <div class="ver" id="versionLine"></div>
         </div>
       </div>
