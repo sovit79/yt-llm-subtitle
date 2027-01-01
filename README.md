@@ -2,6 +2,15 @@
 
 유튜브 영상의 **원본 언어 자막/스크립트**를 읽어, 사용자가 지정한 **OpenAI 호환 LLM**으로 번역한 뒤 영상 위에 자체 자막으로 입히는 크롬 확장입니다.
 
+## 설치 (Chrome 웹 스토어)
+
+[**Chrome 웹 스토어에서 설치하기 →**](https://chromewebstore.google.com/detail/lcnnjnpklglmiialealiahhmibmnjadf?utm_source=github&utm_medium=readme&utm_campaign=yt-llm-subtitle&utm_content=readme_install_cta) — Manifest V3, 설치 후 유튜브 영상을 일시정지하면 오른쪽 위에 **AI 자막** 버튼이 뜹니다(툴바 확장 아이콘도 동일).
+내 LLM 키가 있으면 **무료**(OpenAI 호환 주소·모델·키 입력), 없으면 [₩1,000으로 약 100시간 크레딧 충전](https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=github&utm_medium=readme&utm_campaign=yt-llm-subtitle&utm_content=readme_install_credit) 후 라이선스 키(`ytk_…`)를 붙여넣습니다.
+⚠️ 유튜브에 자막/스크립트가 **없는** 영상은 번역할 수 없습니다 → [제한 사항](#제한-사항)
+
+![유튜브 영상 위에 번역 자막이 표시되는 화면](docs/images/screenshot-subtitles.jpg)
+![AI 자막 설정 패널](docs/images/screenshot-panel.jpg)
+
 ## 기능
 
 - **가격·충전**: 내 LLM 키가 있으면 무료, 없으면 [₩1,000으로 약 100시간 충전](https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy?utm_source=github&utm_medium=readme&utm_campaign=yt-llm-subtitle&utm_content=readme_top_cta) (PayApp·PayPal) · [Chrome 웹 스토어](https://chromewebstore.google.com/detail/lcnnjnpklglmiialealiahhmibmnjadf) · [가격 안내](https://sovit79.github.io/yt-llm-subtitle/?utm_source=github&utm_medium=readme&utm_campaign=yt-llm-subtitle&utm_content=readme_top_landing)
@@ -64,12 +73,14 @@
 
 SOL·USDC·USDT 모두 이 주소 하나로 받는다 (SPL 네트워크). **SPL 외 네트워크로 보내면 회수 불가**이며, 이 주소와 다른 주소를 요구하는 사람은 전부 사기다. 유료 앱은 스토어 구매가 가장 좋은 후원, 코인은 그 다음이다.
 
-## 설치 (압축해제된 확장 로드)
+## 개발자용 설치 (압축해제된 확장 로드)
+
+스토어 설치가 아닌 직접 빌드로 쓸 때만:
 
 1. Chrome에서 `chrome://extensions` 열기
 2. 오른쪽 위 **개발자 모드** 켜기
 3. 왼쪽 위 **압축해제된 확장 프로그램 로드** 클릭
-4. 폴더 `C:\Users\sovit\src\yt-llm-subtitle` 선택
+4. 이 저장소를 받은 폴더(`manifest.json`이 있는 폴더) 선택
 
 > `manifest.json`, `background.js`, `content.js`, `page-world.js`, `lib.js`, `icons/` 가 들어 있는 폴더입니다. `tests/`와 `README.md`는 실행에 필요 없습니다.
 
