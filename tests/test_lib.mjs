@@ -643,4 +643,49 @@ const helpSrc = fs.readFileSync(path.join(root, 'help.html'), 'utf8');
 assert.ok(!helpSrc.includes('1시간 ≈ 11크레딧'), 'help.html has no 11 credits/hour string');
 assert.ok(helpSrc.includes('토큰 1K당 0.2크레딧'), 'help.html token-rate wording present');
 
+// --- T2933: en-US i18n has no leftover Korean nodes -------------------------
+import vm from 'node:vm';
+const i18nSandbox = { navigator: { language: 'en-US' }, NodeFilter: { SHOW_TEXT: 4 }, console };
+vm.createContext(i18nSandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'i18n-data.js'), 'utf8'), i18nSandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'i18n.js'), 'utf8'), i18nSandbox);
+const I18N = i18nSandbox.YTSubI18n;
+assert.ok(I18N && I18N.lang === 'en', 'i18n picks en-US');
+const HANGUL = /[\uac00-\ud7a3]/;
+const t2933Samples = [
+  'AI 자막', 'AI 자막 설정 열기', '자막 켜기', '자막 끄기', '번역 자막 숨기기', '번역 자막 다시 표시',
+  '무한사용', '별점', '★ 도움됐다면 별점 한 번', '별점 남기기', '스토어에서 별점 남기기', '원본 언어 자동',
+  '직접 입력 (OpenAI 호환 주소·모델·키)', 'LLM 목록', '내 프리셋', '선택 유지 (LLM 목록 없음)',
+  'API 키를 입력하세요.', '주소와 기본 모델을 채웠습니다.', '주소를 채웠습니다. 모델을 입력하세요.',
+  'API 키는 .env의 OPENAI_API_KEY 값.', 'OpenAI 선택됨 · Endpoint filled in. Enter your API key.',
+  'LLM 목록을 불러오지 못했습니다. 저장된 주소·모델·키로 계속 사용할 수 있습니다.',
+  '내 프리셋 “mine” 사용 중. 모델·키를 수정하고 저장하면 업데이트됩니다.',
+  '원본 English → Korean · 자막 트랙 2개', '원본 English (auto-generated) → Korean · 자막 트랙 2개',
+  '자막 트랙 2개 · 원본 언어를 선택하세요', '자막 트랙 정보가 없습니다. 유튜브 영상에서 확인됩니다.',
+  '미번역 3줄 · 1묶음', '번역 완료 — 추가 크레딧 없음',
+  '번역 중… 1/2묶음 · 남은 5줄', '번역 중… 1/2묶음 · 남은 5줄 · 3 lines already done',
+  '번역 준비 중… 남은 4줄 · 2묶음', '번역 준비 중… 남은 4줄 · 2묶음 · 1 lines already done',
+  '이미 3줄 완료', '실패 1묶음 (timeout)', '현재 위치 우선',
+  '0.0초', '+0.1초', '현재 위치 +0.1s: 표시할 자막이 없습니다.', '현재 위치 +0.1s: “Hello”',
+  '현재 싱크 0.0s · 자막 데이터를 불러오면 여기에 미리보기가 표시됩니다.',
+  ' (자동 자막)', ' (자동 자막 포함)',
+];
+const t2933Left = t2933Samples.map((s) => I18N.translate(s)).filter((r) => HANGUL.test(r));
+assert.deepEqual(t2933Left, [], 'en-US translate leaves Korean: ' + JSON.stringify(t2933Left));
+assert.equal(I18N.translate('AI 자막'), 'AI subtitles');
+assert.ok(!HANGUL.test(I18N.t('원본 언어 자동')), 'auto source label is translated');
+assert.ok(I18N.translate('번역 준비 중… 남은 4줄 · 2묶음').includes('4 lines left'), 'empty trailing placeholders match templates');
+
+// localizeDom handles text nodes + attributes through translate()
+const fakeText = [{ nodeType: 3, nodeValue: '  별점  ' }, { nodeType: 3, nodeValue: 'AI 자막 설정 열기' }];
+let idx = -1;
+const fakeDoc = { createTreeWalker: () => ({ nextNode: () => fakeText[++idx] || null, get currentNode() { return fakeText[idx]; } }) };
+const attrEl = { _a: { title: '번역 자막 숨기기', 'aria-label': '자막 끄기' }, getAttribute(k) { return this._a[k] || null; }, setAttribute(k, v) { this._a[k] = v; } };
+const fakeRoot = { ownerDocument: fakeDoc, querySelectorAll: () => [attrEl] };
+I18N.localizeDom(fakeRoot);
+assert.equal(fakeText[0].nodeValue.trim(), 'Rating', 'text node translated');
+assert.equal(fakeText[1].nodeValue, 'Open AI subtitle settings', 'template text node translated');
+assert.equal(attrEl._a.title, 'Hide translated subtitles', 'title attr translated');
+assert.equal(attrEl._a['aria-label'], 'Turn subtitles off', 'aria-label attr translated');
+
 console.log('ALL LIB TESTS PASSED');

@@ -59,7 +59,7 @@
       let reStr = '';
       for (let i = 0; i < parts.length; i++) {
         reStr += escRe(parts[i]);
-        if (i < parts.length - 1) reStr += '(.+?)';
+        if (i < parts.length - 1) reStr += '(.*?)';
       }
       TEMPLATES.push({ len: src.length, re: new RegExp('^' + reStr + '$'), dst });
     } else if (/(: |· |… |…|\s)$/.test(src) && src.length <= 30) {
@@ -105,7 +105,7 @@
         if (!raw || !/[가-힣]/.test(raw)) continue;
         const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(raw);
         const core = m[2];
-        const tr = dict.get(core);
+        const tr = translate(core);
         if (tr && tr !== core) n.nodeValue = m[1] + tr + m[3];
       }
       const els = root.querySelectorAll ? root.querySelectorAll('[placeholder],[title],[aria-label]') : [];
@@ -113,8 +113,8 @@
         for (const attr of ['placeholder', 'title', 'aria-label']) {
           const v = el.getAttribute(attr);
           if (v && /[가-힣]/.test(v)) {
-            const tr = dict.get(v.trim());
-            if (tr) el.setAttribute(attr, tr);
+            const tr = translate(v.trim());
+            if (tr && tr !== v.trim()) el.setAttribute(attr, tr);
           }
         }
       }

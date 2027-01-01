@@ -125,7 +125,7 @@
   ];
   // Non-Korean UI: show each language name in the user's own language, not Korean.
   if (globalThis.YTSubI18n && YTSubI18n.lang !== 'ko') {
-    for (const x of LANGS) { if (x[0] !== 'auto') x[1] = YTSubI18n.displayLangName(x[0]); }
+    for (const x of LANGS) x[1] = x[0] === 'auto' ? YTSubI18n.t('원본 언어 자동') : YTSubI18n.displayLangName(x[0]);
   }
   const TARGET_LANGS = LANGS.filter((x) => x[0] !== 'auto');
   const TRANSLATION_STYLES = [
@@ -1122,8 +1122,8 @@
     const chunks = L.buildChunkPlan(pendingCues, startInPending, MAX_CHUNK_CUES, MAX_CHUNK_CHARS).map((ch) =>
       ch.map((p) => pendingIdx[p])
     );
-    const priorityNote = startIdx > 0 ? ' · 현재 위치 우선' : '';
-    const resumeNote = resumedCount ? ` · 이미 ${resumedCount}줄 완료` : '';
+    const priorityNote = startIdx > 0 ? ' · ' + trDyn('현재 위치 우선') : '';
+    const resumeNote = resumedCount ? ' · ' + trDyn(`이미 ${resumedCount}줄 완료`) : '';
     const translations = state.translations.slice();
     let done = 0;
     let completedLines = 0;
@@ -1266,10 +1266,10 @@
         lastRenderKey = '';
         queueSavePartial(cacheKey, cues, translations);
         const failNote = failedChunks.length
-          ? ` · 실패 ${failedChunks.length}묶음 (${String(lastChunkError).slice(0, 80)})`
+          ? ' · ' + trDyn(`실패 ${failedChunks.length}묶음 (${String(lastChunkError).slice(0, 80)})`)
           : '';
         setStatus(
-          `번역 중… ${done}/${chunks.length}묶음 · 남은 ${remainingLines}줄${failNote}${resumeNote}${priorityNote}`,
+          trDyn(`번역 중… ${done}/${chunks.length}묶음 · 남은 ${remainingLines}줄`) + `${failNote}${resumeNote}${priorityNote}`,
           failedChunks.length ? 'err' : 'busy'
         );
         setProgressText(
@@ -1821,6 +1821,11 @@
     progEl = videoShadow.querySelector('.prog');
     progTextEl = videoShadow.querySelector('.prog-text');
     progCloseBtn = videoShadow.querySelector('.prog-close');
+    try {
+      if (globalThis.YTSubI18n) YTSubI18n.localizeDom(videoShadow);
+    } catch (e) {
+      /* ignore */
+    }
     if (progCloseBtn) {
       progCloseBtn.setAttribute('aria-label', trDyn('닫기'));
       progCloseBtn.setAttribute('title', trDyn('닫기'));
@@ -2027,7 +2032,7 @@
     const providers = hermesCatalog.providers || [];
     if (providers.length) {
       const g = document.createElement('optgroup');
-      g.label = 'LLM 목록';
+      g.label = trDyn('LLM 목록');
       for (const p of providers) {
         const o = document.createElement('option');
         o.value = 'hermes:' + p.id;
@@ -2038,7 +2043,7 @@
     }
     if ((settings.savedPresets || []).length) {
       const g = document.createElement('optgroup');
-      g.label = '내 프리셋';
+      g.label = trDyn('내 프리셋');
       for (const sp of settings.savedPresets) {
         const o = document.createElement('option');
         o.value = 'saved:' + sp.id;
@@ -2048,16 +2053,16 @@
       sel.appendChild(g);
     }
     const g2 = document.createElement('optgroup');
-    g2.label = '직접 입력';
+    g2.label = trDyn('직접 입력');
     const o2 = document.createElement('option');
     o2.value = 'custom';
-    o2.textContent = '직접 입력 (OpenAI 호환 주소·모델·키)';
+    o2.textContent = trDyn('직접 입력 (OpenAI 호환 주소·모델·키)');
     g2.appendChild(o2);
     sel.appendChild(g2);
     if (cur && !Array.from(sel.options).some((o) => o.value === cur)) {
       const o3 = document.createElement('option');
       o3.value = cur;
-      o3.textContent = '선택 유지 (LLM 목록 없음)';
+      o3.textContent = trDyn('선택 유지 (LLM 목록 없음)');
       sel.appendChild(o3);
     }
     sel.value = cur;
@@ -2091,18 +2096,18 @@
         hint.textContent = trDyn('AI 자막 크레딧 서버를 사용 중입니다. 라이선스 키만 붙여넣으면 바로 번역됩니다.');
       } else if (p) {
         const keyNote = p.keyEnv
-          ? `API 키는 .env의 ${p.keyEnv} 값.`
+          ? trDyn(`API 키는 .env의 ${p.keyEnv} 값.`)
           : p.keyHint
-            ? p.keyHint + '.'
-            : 'API 키를 입력하세요.';
+            ? trDyn(p.keyHint + '.')
+            : trDyn('API 키를 입력하세요.');
         const modelNote = p.defaultModel
-          ? '주소와 기본 모델을 채웠습니다.'
-          : '주소를 채웠습니다. 모델을 입력하세요.';
-        hint.textContent = `${p.label} 선택됨 · ${modelNote} ${keyNote}`;
+          ? trDyn('주소와 기본 모델을 채웠습니다.')
+          : trDyn('주소를 채웠습니다. 모델을 입력하세요.');
+        hint.textContent = trDyn(`${p.label} 선택됨 · ${modelNote} ${keyNote}`);
       } else if (String(settings.providerId || '').startsWith('hermes:')) {
-        hint.textContent = 'LLM 목록을 불러오지 못했습니다. 저장된 주소·모델·키로 계속 사용할 수 있습니다.';
+        hint.textContent = trDyn('LLM 목록을 불러오지 못했습니다. 저장된 주소·모델·키로 계속 사용할 수 있습니다.');
       } else if (sp) {
-        hint.textContent = `내 프리셋 “${sp.name}” 사용 중. 모델·키를 수정하고 저장하면 업데이트됩니다.`;
+        hint.textContent = trDyn(`내 프리셋 “${sp.name}” 사용 중. 모델·키를 수정하고 저장하면 업데이트됩니다.`);
       } else {
         hint.textContent = trDyn('LLM을 고르면 API 주소와 기본 모델이 채워집니다. 직접 입력 후 내 LLM으로 저장할 수도 있습니다.');
       }
@@ -2295,7 +2300,7 @@
     q('#maxCharsVal').textContent = trDyn(`${settings.maxChars}자`);
     q('#bottomPosVal').textContent = `${settings.bottomPos}%`;
     q('#bgOpacityVal').textContent = `${settings.bgOpacity}%`;
-    q('#syncMsVal').textContent = `${(settings.syncMs / 1000).toFixed(1)}초`;
+    q('#syncMsVal').textContent = trDyn(`${(settings.syncMs / 1000).toFixed(1)}초`);
   }
 
   function wirePanel() {
@@ -2618,7 +2623,7 @@
     };
     add('auto', LANGS[0][1]);
     for (const o of options) {
-      const suffix = o.asr ? ' (자동 자막)' : o.hasAsr ? ' (자동 자막 포함)' : '';
+      const suffix = o.asr ? trDyn(' (자동 자막)') : o.hasAsr ? trDyn(' (자동 자막 포함)') : '';
       add(o.value, langLabel(o.value) + suffix);
     }
     sel.value = selected;
@@ -2628,14 +2633,14 @@
     const el = q('#trackHint');
     if (!el) return;
     if (!state.tracks.length) {
-      el.textContent = '자막 트랙 정보가 없습니다. 유튜브 영상에서 확인됩니다.';
+      el.textContent = trDyn('자막 트랙 정보가 없습니다. 유튜브 영상에서 확인됩니다.');
       return;
     }
     if (state.track) {
-      const chosen = `${langLabel(state.track.languageCode)}${state.track.kind === 'asr' ? ' (자동 자막)' : ''}`;
-      el.textContent = `원본 ${chosen} → ${targetLangLabel(settings.targetLang)} · 자막 트랙 ${state.tracks.length}개`;
+      const chosen = `${langLabel(state.track.languageCode)}${state.track.kind === 'asr' ? trDyn(' (자동 자막)') : ''}`;
+      el.textContent = trDyn(`원본 ${chosen} → ${targetLangLabel(settings.targetLang)} · 자막 트랙 ${state.tracks.length}개`);
     } else {
-      el.textContent = `자막 트랙 ${state.tracks.length}개 · 원본 언어를 선택하세요`;
+      el.textContent = trDyn(`자막 트랙 ${state.tracks.length}개 · 원본 언어를 선택하세요`);
     }
   }
 
@@ -2778,8 +2783,8 @@
 
   function updateEnabledUI() {
     if (toggleSubsBtn) {
-      toggleSubsBtn.textContent = settings.enabled ? '자막 끄기' : '자막 켜기';
-      toggleSubsBtn.title = settings.enabled ? '번역 자막 숨기기' : '번역 자막 다시 표시';
+      toggleSubsBtn.textContent = trDyn(settings.enabled ? '자막 끄기' : '자막 켜기');
+      toggleSubsBtn.title = trDyn(settings.enabled ? '번역 자막 숨기기' : '번역 자막 다시 표시');
       toggleSubsBtn.classList.toggle('off', !settings.enabled);
     }
     const cb = q('#enabled');
@@ -2929,16 +2934,16 @@
     const el = q('#syncPreview');
     if (!el) return;
     const sec = settings.syncMs / 1000;
-    const off = `${sec > 0 ? '+' : ''}${sec.toFixed(1)}초`;
+    const off = trDyn(`${sec > 0 ? '+' : ''}${sec.toFixed(1)}초`);
     let msg;
     if (!state.cues.length) {
-      msg = `현재 싱크 ${off} · 자막 데이터를 불러오면 여기에 미리보기가 표시됩니다.`;
+      msg = trDyn(`현재 싱크 ${off} · 자막 데이터를 불러오면 여기에 미리보기가 표시됩니다.`);
     } else if (!cue) {
-      msg = `현재 위치 ${off}: 표시할 자막이 없습니다.`;
+      msg = trDyn(`현재 위치 ${off}: 표시할 자막이 없습니다.`);
     } else {
       const line = mode === 'original' ? o : mode === 'both' ? (tr ? `${o} → ${tr}` : o) : tr || o;
       const short = line.length > 70 ? line.slice(0, 70) + '…' : line;
-      msg = `현재 위치 ${off}: “${short}”`;
+      msg = trDyn(`현재 위치 ${off}: “${short}”`);
     }
     if (msg !== lastSyncPreview) {
       lastSyncPreview = msg;

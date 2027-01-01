@@ -1,0 +1,1047 @@
+{
+  "url": "https://www.youtube.com/watch?v=iG9CE55wbtY",
+  "title": "Do schools kill creativity? | Sir Ken Robinson | TED - YouTube",
+  "lang": "ERR:Cannot read properties of undefined (reading 'getUILanguage')",
+  "nodes": [
+    [
+      "video",
+      ":host {\n      all: initial;\n      position: fixed;\n      z-index: 2147483646;\n      pointer-events: none;\n      font-fam"
+    ],
+    [
+      "video",
+      "AI subtitles"
+    ],
+    [
+      "video",
+      "Turn subtitles off"
+    ],
+    [
+      "video",
+      "✕"
+    ],
+    [
+      "panel",
+      ":host {\n      all: initial;\n      position: fixed;\n      right: 18px;\n      top: 76px;\n      z-index: 2147483647;\n      "
+    ],
+    [
+      "panel",
+      "Get it on Chrome Web Store"
+    ],
+    [
+      "panel",
+      "chromewebstore.google.com/detail/lcnnjnpklglmiialealiahhmibmnjadf"
+    ],
+    [
+      "panel",
+      "Copy link"
+    ],
+    [
+      "panel",
+      "Open Chrome Web Store →"
+    ],
+    [
+      "panel",
+      "chars"
+    ],
+    [
+      "panel",
+      "AI Subtitle Retranslate"
+    ],
+    [
+      "panel",
+      "Re-render YouTube subtitles with your own LLM"
+    ],
+    [
+      "panel",
+      "✕"
+    ],
+    [
+      "panel",
+      "Enter the LLM URL, model and key, then click “Run translation”."
+    ],
+    [
+      "panel",
+      "★ Enjoying it? Leave a quick rating"
+    ],
+    [
+      "panel",
+      "Rate it"
+    ],
+    [
+      "panel",
+      "✕"
+    ],
+    [
+      "panel",
+      "LLM Connection"
+    ],
+    [
+      "panel",
+      "LLM"
+    ],
+    [
+      "panel",
+      "AI Subtitle Credit Server (license key)"
+    ],
+    [
+      "panel",
+      "Compute Cheap"
+    ],
+    [
+      "panel",
+      "OpenCode Zen"
+    ],
+    [
+      "panel",
+      "OpenCode Go"
+    ],
+    [
+      "panel",
+      "DeepSeek"
+    ],
+    [
+      "panel",
+      "Alibaba Token Plan (Qwen)"
+    ],
+    [
+      "panel",
+      "Alibaba Token Plan CN"
+    ],
+    [
+      "panel",
+      "Nous Portal"
+    ],
+    [
+      "panel",
+      "OpenAI API"
+    ],
+    [
+      "panel",
+      "OpenRouter"
+    ],
+    [
+      "panel",
+      "Fireworks AI"
+    ],
+    [
+      "panel",
+      "NovitaAI"
+    ],
+    [
+      "panel",
+      "Qwen Cloud"
+    ],
+    [
+      "panel",
+      "Alibaba Cloud (Coding Plan)"
+    ],
+    [
+      "panel",
+      "Z.AI / GLM"
+    ],
+    [
+      "panel",
+      "Kimi / Kimi Coding Plan"
+    ],
+    [
+      "panel",
+      "Kimi / Moonshot (China)"
+    ],
+    [
+      "panel",
+      "StepFun Step Plan"
+    ],
+    [
+      "panel",
+      "xAI"
+    ],
+    [
+      "panel",
+      "Google Gemini"
+    ],
+    [
+      "panel",
+      "NVIDIA NIM"
+    ],
+    [
+      "panel",
+      "Vercel AI Gateway"
+    ],
+    [
+      "panel",
+      "Kilo Code"
+    ],
+    [
+      "panel",
+      "Hugging Face"
+    ],
+    [
+      "panel",
+      "Xiaomi MiMo"
+    ],
+    [
+      "panel",
+      "Tencent TokenHub"
+    ],
+    [
+      "panel",
+      "Ollama Cloud"
+    ],
+    [
+      "panel",
+      "LM Studio"
+    ],
+    [
+      "panel",
+      "MiniMax"
+    ],
+    [
+      "panel",
+      "MiniMax (China)"
+    ],
+    [
+      "panel",
+      "Arcee AI"
+    ],
+    [
+      "panel",
+      "GMI Cloud"
+    ],
+    [
+      "panel",
+      "Actual Computer"
+    ],
+    [
+      "panel",
+      "Upstage Solar"
+    ],
+    [
+      "panel",
+      "Nebius Token Factory"
+    ],
+    [
+      "panel",
+      "CommandCode"
+    ],
+    [
+      "panel",
+      "Custom (OpenAI-compatible URL · model · key)"
+    ],
+    [
+      "panel",
+      "+ Save current settings as My LLM"
+    ],
+    [
+      "panel",
+      "Delete"
+    ],
+    [
+      "panel",
+      "Pick an LLM to fill in the API URL and default model. You can also type your own and save it as My LLM."
+    ],
+    [
+      "panel",
+      "API URL (OpenAI-compatible)"
+    ],
+    [
+      "panel",
+      "Ending with …/v1 appends /chat/completions automatically. A full endpoint path also works."
+    ],
+    [
+      "panel",
+      "Model"
+    ],
+    [
+      "panel",
+      "1"
+    ],
+    [
+      "panel",
+      "Pay the amount you want on the credit top-up page."
+    ],
+    [
+      "panel",
+      "2"
+    ],
+    [
+      "panel",
+      "Copy the license key (ytk_…) shown after payment and paste it into the box below."
+    ],
+    [
+      "panel",
+      "3"
+    ],
+    [
+      "panel",
+      "Press “Run translation again” on the video and translation starts right away."
+    ],
+    [
+      "panel",
+      "Open credit top-up page →"
+    ],
+    [
+      "panel",
+      "Cost: 0.2 credits per 1K tokens · ₩1,000 ≈ 100 hours · ₩3,000 (3,200 credits) ≈ 300 hours"
+    ],
+    [
+      "panel",
+      "API Key"
+    ],
+    [
+      "panel",
+      "Display"
+    ],
+    [
+      "panel",
+      "Keys are stored only in this browser's extension storage."
+    ],
+    [
+      "panel",
+      "Language · Style"
+    ],
+    [
+      "panel",
+      "Source subtitle language"
+    ],
+    [
+      "panel",
+      "Auto (source language)"
+    ],
+    [
+      "panel",
+      "Translate to"
+    ],
+    [
+      "panel",
+      "Auto (browser language)"
+    ],
+    [
+      "panel",
+      "Korean"
+    ],
+    [
+      "panel",
+      "English"
+    ],
+    [
+      "panel",
+      "Japanese"
+    ],
+    [
+      "panel",
+      "Simplified Chinese"
+    ],
+    [
+      "panel",
+      "Traditional Chinese"
+    ],
+    [
+      "panel",
+      "Spanish"
+    ],
+    [
+      "panel",
+      "French"
+    ],
+    [
+      "panel",
+      "German"
+    ],
+    [
+      "panel",
+      "Russian"
+    ],
+    [
+      "panel",
+      "Vietnamese"
+    ],
+    [
+      "panel",
+      "Thai"
+    ],
+    [
+      "panel",
+      "Indonesian"
+    ],
+    [
+      "panel",
+      "Portuguese"
+    ],
+    [
+      "panel",
+      "Italian"
+    ],
+    [
+      "panel",
+      "Arabic"
+    ],
+    [
+      "panel",
+      "Hindi"
+    ],
+    [
+      "panel",
+      "Turkish"
+    ],
+    [
+      "panel",
+      "Dutch"
+    ],
+    [
+      "panel",
+      "Polish"
+    ],
+    [
+      "panel",
+      "Swedish"
+    ],
+    [
+      "panel",
+      "Ukrainian"
+    ],
+    [
+      "panel",
+      "Czech"
+    ],
+    [
+      "panel",
+      "Slovak"
+    ],
+    [
+      "panel",
+      "Hungarian"
+    ],
+    [
+      "panel",
+      "Romanian"
+    ],
+    [
+      "panel",
+      "Bulgarian"
+    ],
+    [
+      "panel",
+      "Croatian"
+    ],
+    [
+      "panel",
+      "Serbian"
+    ],
+    [
+      "panel",
+      "Slovenian"
+    ],
+    [
+      "panel",
+      "Greek"
+    ],
+    [
+      "panel",
+      "Hebrew"
+    ],
+    [
+      "panel",
+      "Danish"
+    ],
+    [
+      "panel",
+      "Finnish"
+    ],
+    [
+      "panel",
+      "Norwegian"
+    ],
+    [
+      "panel",
+      "Lithuanian"
+    ],
+    [
+      "panel",
+      "Latvian"
+    ],
+    [
+      "panel",
+      "Estonian"
+    ],
+    [
+      "panel",
+      "Icelandic"
+    ],
+    [
+      "panel",
+      "Malay"
+    ],
+    [
+      "panel",
+      "Filipino"
+    ],
+    [
+      "panel",
+      "Bangla"
+    ],
+    [
+      "panel",
+      "Tamil"
+    ],
+    [
+      "panel",
+      "Telugu"
+    ],
+    [
+      "panel",
+      "Malayalam"
+    ],
+    [
+      "panel",
+      "Kannada"
+    ],
+    [
+      "panel",
+      "Marathi"
+    ],
+    [
+      "panel",
+      "Gujarati"
+    ],
+    [
+      "panel",
+      "Punjabi"
+    ],
+    [
+      "panel",
+      "Urdu"
+    ],
+    [
+      "panel",
+      "Persian"
+    ],
+    [
+      "panel",
+      "Swahili"
+    ],
+    [
+      "panel",
+      "Amharic"
+    ],
+    [
+      "panel",
+      "Georgian"
+    ],
+    [
+      "panel",
+      "Armenian"
+    ],
+    [
+      "panel",
+      "Azerbaijani"
+    ],
+    [
+      "panel",
+      "Kazakh"
+    ],
+    [
+      "panel",
+      "Uzbek"
+    ],
+    [
+      "panel",
+      "Mongolian"
+    ],
+    [
+      "panel",
+      "Burmese"
+    ],
+    [
+      "panel",
+      "Khmer"
+    ],
+    [
+      "panel",
+      "Lao"
+    ],
+    [
+      "panel",
+      "Nepali"
+    ],
+    [
+      "panel",
+      "Sinhala"
+    ],
+    [
+      "panel",
+      "Afrikaans"
+    ],
+    [
+      "panel",
+      "Zulu"
+    ],
+    [
+      "panel",
+      "Catalan"
+    ],
+    [
+      "panel",
+      "Basque"
+    ],
+    [
+      "panel",
+      "Galician"
+    ],
+    [
+      "panel",
+      "Welsh"
+    ],
+    [
+      "panel",
+      "Irish"
+    ],
+    [
+      "panel",
+      "Maltese"
+    ],
+    [
+      "panel",
+      "Luxembourgish"
+    ],
+    [
+      "panel",
+      "Bosnian"
+    ],
+    [
+      "panel",
+      "Macedonian"
+    ],
+    [
+      "panel",
+      "Albanian"
+    ],
+    [
+      "panel",
+      "Belarusian"
+    ],
+    [
+      "panel",
+      "Kyrgyz"
+    ],
+    [
+      "panel",
+      "Tajik"
+    ],
+    [
+      "panel",
+      "Pashto"
+    ],
+    [
+      "panel",
+      "Hausa"
+    ],
+    [
+      "panel",
+      "Yoruba"
+    ],
+    [
+      "panel",
+      "Igbo"
+    ],
+    [
+      "panel",
+      "Somali"
+    ],
+    [
+      "panel",
+      "Malagasy"
+    ],
+    [
+      "panel",
+      "Esperanto"
+    ],
+    [
+      "panel",
+      "Latin"
+    ],
+    [
+      "panel",
+      "Javanese"
+    ],
+    [
+      "panel",
+      "Sundanese"
+    ],
+    [
+      "panel",
+      "Cebuano"
+    ],
+    [
+      "panel",
+      "Hawaiian"
+    ],
+    [
+      "panel",
+      "Kurdish"
+    ],
+    [
+      "panel",
+      "Sindhi"
+    ],
+    [
+      "panel",
+      "Odia"
+    ],
+    [
+      "panel",
+      "Assamese"
+    ],
+    [
+      "panel",
+      "bo"
+    ],
+    [
+      "panel",
+      "dz"
+    ],
+    [
+      "panel",
+      "Tigrinya"
+    ],
+    [
+      "panel",
+      "Oromo"
+    ],
+    [
+      "panel",
+      "Kinyarwanda"
+    ],
+    [
+      "panel",
+      "Shona"
+    ],
+    [
+      "panel",
+      "Nyanja"
+    ],
+    [
+      "panel",
+      "Xhosa"
+    ],
+    [
+      "panel",
+      "Southern Sotho"
+    ],
+    [
+      "panel",
+      "Tswana"
+    ],
+    [
+      "panel",
+      "Tsonga"
+    ],
+    [
+      "panel",
+      "ve"
+    ],
+    [
+      "panel",
+      "ss"
+    ],
+    [
+      "panel",
+      "Translation style"
+    ],
+    [
+      "panel",
+      "Default (natural subtitles)"
+    ],
+    [
+      "panel",
+      "Cute (playful, bubbly)"
+    ],
+    [
+      "panel",
+      "Tough guy (macho, rough)"
+    ],
+    [
+      "panel",
+      "Casual & friendly"
+    ],
+    [
+      "panel",
+      "Polite & formal"
+    ],
+    [
+      "panel",
+      "Witty & meme-style"
+    ],
+    [
+      "panel",
+      "Ultra-concise, key points only"
+    ],
+    [
+      "panel",
+      "Custom"
+    ],
+    [
+      "panel",
+      "Custom style instruction"
+    ],
+    [
+      "panel",
+      "Default: natural, easy-to-read subtitles"
+    ],
+    [
+      "panel",
+      "No subtitle track information. It will be read from the video."
+    ],
+    [
+      "panel",
+      "Subtitle display"
+    ],
+    [
+      "panel",
+      "Display mode"
+    ],
+    [
+      "panel",
+      "Original + translation"
+    ],
+    [
+      "panel",
+      "Translation only"
+    ],
+    [
+      "panel",
+      "Original only"
+    ],
+    [
+      "panel",
+      "Font size"
+    ],
+    [
+      "panel",
+      "26px"
+    ],
+    [
+      "panel",
+      "Subtitle max width"
+    ],
+    [
+      "panel",
+      "Fit to video width"
+    ],
+    [
+      "panel",
+      "0 fits the video width; drag right to widen subtitles past the video frame, up to the screen width."
+    ],
+    [
+      "panel",
+      "Max characters per line"
+    ],
+    [
+      "panel",
+      "48 chars"
+    ],
+    [
+      "panel",
+      "Shorter cuts change the subtitle more often; longer keeps one line on screen longer."
+    ],
+    [
+      "panel",
+      "Raised from the bottom"
+    ],
+    [
+      "panel",
+      "8%"
+    ],
+    [
+      "panel",
+      "Background opacity"
+    ],
+    [
+      "panel",
+      "62%"
+    ],
+    [
+      "panel",
+      "Sync offset"
+    ],
+    [
+      "panel",
+      "0.0s"
+    ],
+    [
+      "panel",
+      "Sync: + shows subtitles later, − earlier."
+    ],
+    [
+      "panel",
+      "Current sync 0.0s · a preview appears here once subtitle data loads."
+    ],
+    [
+      "panel",
+      "Precise sync (split long subtitles into sentences/segments)"
+    ],
+    [
+      "panel",
+      "Show subtitles (turn off to hide translated subtitles)"
+    ],
+    [
+      "panel",
+      "Auto-translate when a video opens"
+    ],
+    [
+      "panel",
+      "⚡ Use without your own API key — top up credits"
+    ],
+    [
+      "panel",
+      "Top up credits and translate right inside this extension. In LLM, choose"
+    ],
+    [
+      "panel",
+      "AI Subtitle Credit Server"
+    ],
+    [
+      "panel",
+      "and paste your license key."
+    ],
+    [
+      "panel",
+      "Cost: 0.2 credits per 1K tokens · ₩1,000 ≈ 100 hours · ₩3,000 (3,200 credits) ≈ 300 hours"
+    ],
+    [
+      "panel",
+      "Open credit top-up page →"
+    ],
+    [
+      "panel",
+      "PayApp (KRW) · PayPal (USD) · A license key (ytk_…) is issued once payment is confirmed."
+    ],
+    [
+      "panel",
+      "☕ Enjoying it for free? Please consider supporting"
+    ],
+    [
+      "panel",
+      "This extension is free. Your support helps a lot."
+    ],
+    [
+      "panel",
+      "Questions or requests:"
+    ],
+    [
+      "panel",
+      "sovit79@gmail.com"
+    ],
+    [
+      "panel",
+      "and we'll look into it."
+    ],
+    [
+      "panel",
+      "7ezFFRe8fvEPPFySXcgUZoh9sHWN7De7gDCEVceVgDGm"
+    ],
+    [
+      "panel",
+      "Copy"
+    ],
+    [
+      "panel",
+      "SOL · USDC · USDT (SPL only) · Sent on another network, it cannot be recovered."
+    ],
+    [
+      "panel",
+      "Run translation"
+    ],
+    [
+      "panel",
+      "Clear cache"
+    ],
+    [
+      "panel",
+      "★"
+    ],
+    [
+      "panel",
+      "★"
+    ],
+    [
+      "panel",
+      "★"
+    ],
+    [
+      "panel",
+      "★"
+    ],
+    [
+      "panel",
+      "★"
+    ],
+    [
+      "panel",
+      "Rating"
+    ],
+    [
+      "panel",
+      "v1.10.8"
+    ]
+  ],
+  "hangul": [],
+  "hosts": {
+    "video": true,
+    "panel": true
+  },
+  "fields": {
+    "#trackHint": "No subtitle track information. It will be read from the video.",
+    "#providerHint": "Pick an LLM to fill in the API URL and default model. You can also type your own and save it as My LLM.",
+    "#syncPreview": "Current sync 0.0s · a preview appears here once subtitle data loads.",
+    "#syncMsVal": "0.0s",
+    "#rateLabel": "Rating",
+    "#creditInfo": ""
+  },
+  "opts": [
+    "AI Subtitle Credit Server (license key)",
+    "Compute Cheap",
+    "OpenCode Zen",
+    "OpenCode Go",
+    "DeepSeek",
+    "Alibaba Token Plan (Qwen)",
+    "Alibaba Token Plan CN",
+    "Nous Portal",
+    "OpenAI API",
+    "OpenRouter",
+    "Fireworks AI",
+    "NovitaAI",
+    "Qwen Cloud",
+    "Alibaba Cloud (Coding Plan)",
+    "Z.AI / GLM",
+    "Kimi / Kimi Coding Plan"
+  ],
+  "groups": [
+    "LLM list",
+    "Custom"
+  ],
+  "sourceOpts": [
+    "Auto (source language)"
+  ],
+  "attrs": {
+    ".fab": {
+      "title": "Open AI subtitle settings",
+      "aria": "Open AI subtitle settings"
+    },
+    ".pill-toggle": {
+      "title": "Hide translated subtitles",
+      "aria": null
+    },
+    "#rateStars": {
+      "title": "Rate on the Chrome Web Store",
+      "aria": "Rate on the Chrome Web Store"
+    },
+    "#rateLabel": {
+      "title": null,
+      "aria": null
+    },
+    "#sourceLang": {
+      "title": null,
+      "aria": null
+    }
+  }
+}
