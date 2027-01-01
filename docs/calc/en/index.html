@@ -152,7 +152,7 @@
           <div class="field">
             <label for="minutes">Video length <span class="hint">(minutes, greater than 0)</span></label>
             <input id="minutes" name="minutes" type="number" inputmode="decimal" min="0.1" max="100000" step="0.1" value="19" aria-describedby="minutesHint">
-            <span class="small" id="minutesHint">Calculated at 1 hour ≈ 11 credits.</span>
+            <span class="small" id="minutesHint">Calculated at ₩1,000 (1,000 credits) ≈ 100 hours.</span>
           </div>
           <div class="field">
             <label for="lines">Subtitle lines <span class="hint">(0 if unknown)</span></label>
@@ -167,7 +167,7 @@
         <div class="result" aria-live="polite" id="resultBox">
           <div class="result-label">ESTIMATED CREDITS NEEDED</div>
           <div class="result-big"><span id="outCredits">5</span> <small>credits</small></div>
-          <p class="breakdown" id="breakdown">Larger of <b>4 credits</b> by time and <b>5 credits</b> by lines: 19 min × 11 ÷ 60, 338 lines × 5 ÷ 338.</p>
+          <p class="breakdown" id="breakdown">Larger of <b>4 credits</b> by time and <b>5 credits</b> by lines: 19 min × 10 ÷ 60, 338 lines × 5 ÷ 338.</p>
           <div class="summary">
             <div><span>Video length</span><span id="outHours">0.32 h</span></div>
             <div><span>Our estimated usage <span class="small">(k3000 unit rate)</span></span><span id="outUsage">₩4.69</span></div>
@@ -176,7 +176,7 @@
           </div>
         </div>
       </div>
-      <p class="formula">Formula: <code>max(ceil(minutes × 11 ÷ 60), ceil(lines × 5 ÷ 338))</code>. If lines is 0 only the time estimate is used. Published rates: <b>1 hour ≈ 11 credits</b>, <b>0.2 credits per 1K tokens (minimum 1 credit per request)</b>, <b>measured TED 19 min · 338 lines = 5 credits</b>.</p>
+      <p class="formula">Formula: <code>max(ceil(minutes × 10 ÷ 60), ceil(lines × 5 ÷ 338))</code>. If lines is 0 only the time estimate is used. Published rates: <b>0.2 credits per 1K tokens (minimum 1 credit per request)</b>, <b>₩1,000 (1,000 credits) ≈ 100 hours</b>, <b>measured TED 19 min · 338 lines = 5 credits</b>.</p>
     </div>
   </section>
 
@@ -219,7 +219,7 @@
           <tr><td>Language Reactor</td><td>Free · Pro $5.95 / month · $39.95 / year (as of 2026-10)</td><td>Video-hour limit not published</td><td class="num unavail">Not computable<br><span class="small">(no time data)</span></td></tr>
           <tr><td>Trancy</td><td>Free · Premium about $3 / month · $27 / year</td><td>Video-hour limit not published</td><td class="num unavail">Not computable<br><span class="small">(no time data)</span></td></tr>
           <tr><td>LingSub</td><td>$1.90 / 10 credits · $16.90 / 100 credits</td><td>Hours per credit not published</td><td class="num unavail">Not computable<br><span class="small">(no time data)</span></td></tr>
-          <tr class="ours"><td>yt-llm-subtitle</td><td>1 credit ≈ ₩1 · ₩1,000 / 1,000 credits · ₩3,000 / 3,200 credits</td><td>1 hour ≈ 11 credits → about ₩10 per hour ($0.0075)</td><td class="num">~₩10/h<br><span class="small">($0.0075)</span></td></tr>
+          <tr class="ours"><td>yt-llm-subtitle</td><td>1 credit ≈ ₩1 · ₩1,000 / 1,000 credits · ₩3,000 / 3,200 credits</td><td>0.2 credits per 1K tokens → ₩1,000 ≈ 100 hours (about ₩10 per hour)</td><td class="num">~₩10/h<br><span class="small">($0.0075)</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -231,7 +231,7 @@
     <div class="card">
       <p style="margin:0 0 8px"><b>Measurement date:</b> 2026-12-22. Only values read directly from the live landing page <code>https://sovit79.github.io/yt-llm-subtitle/</code> and the payment page <code>https://yt-llm-subtitle-proxy.sovit79.workers.dev/buy</code> were used.</p>
       <p style="margin:0 0 8px"><b>Plan values:</b> k1000 ₩1,000/1,000 credits, k3000 ₩3,000/3,200 credits (+200), k5000 ₩5,000/5,500 credits (+500), k10000 ₩10,000/12,000 credits (+2,000), k30000 ₩30,000/39,000 credits (+9,000).</p>
-      <p style="margin:0 0 8px"><b>Rates:</b> 1 credit ≈ ₩1, 1 hour ≈ 11 credits, 0.2 credits per 1K tokens (minimum 1 credit per request). Requests with many tokens may deduct slightly more. Measured TED 19 min · 338 lines = 5 credits; a 12-hour drama ≈ 130 credits.</p>
+      <p style="margin:0 0 8px"><b>Rates:</b> 1 credit ≈ ₩1, 0.2 credits per 1K tokens (minimum 1 credit per request). Requests with many tokens may deduct slightly more. Measured TED 19 min · 338 lines = 5 credits; a 12-hour drama ≈ 130 credits; ₩1,000 (1,000 credits) ≈ 100 hours.</p>
       <p style="margin:0"><b>Limits:</b> credit values on this page are estimates computed from published rates. Real charges can vary with subtitle length, token volume and batch count. Paid plans also include three USD PayPal tiers (u5/u10/u20), but this calculator shows only the five KRW PayApp tiers.</p>
     </div>
   </section>
@@ -252,7 +252,7 @@
     { id: "k10000", price: 10000, credits: 12000 },
     { id: "k30000", price: 30000, credits: 39000 }
   ];
-  var CREDITS_PER_HOUR = 11;
+  var CREDITS_PER_HOUR = 10;
   var TED_MINUTES = 19;
   var TED_LINES = 338;
   var TED_CREDITS = 5;
@@ -324,7 +324,7 @@
     var linePart = lines > 0
       ? "<b>" + cr(e.lineCredits) + " credits</b> by lines (" + cr(lines) + " lines × 5 ÷ 338)"
       : "lines = 0 → time estimate only";
-    breakdown.innerHTML = "Larger of <b>" + cr(e.timeCredits) + " credits</b> by time (" + cr(minutes) + " min × 11 ÷ 60) and " + linePart + ".";
+    breakdown.innerHTML = "Larger of <b>" + cr(e.timeCredits) + " credits</b> by time (" + cr(minutes) + " min × 10 ÷ 60) and " + linePart + ".";
 
     var k3000 = PLANS[1];
     var kUsage = e.credits * k3000.price / k3000.credits;
