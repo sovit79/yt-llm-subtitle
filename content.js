@@ -1866,20 +1866,9 @@
       }
     }
 
-    // Clicking anywhere outside the panel (and outside our floating
-    // buttons) closes it, so the X button is not the only way out.
-    // Capture phase + composedPath: clicks inside either shadow host
-    // (panel controls, dropdowns, fab, subtitle toggle) never close it.
-    document.addEventListener(
-      'pointerdown',
-      (e) => {
-        if (!panelOpen) return;
-        const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-        if (path.includes(panelHost) || path.includes(videoHost)) return;
-        closePanel();
-      },
-      true
-    );
+    // Outside clicks do NOT close the panel: users adjust sync while
+    // clicking the video/desktop area, and closing mid-adjustment loses
+    // their place. Close via the X button, the fab toggle, or Escape.
     document.addEventListener(
       'keydown',
       (e) => {
