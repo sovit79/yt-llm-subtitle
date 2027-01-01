@@ -103,6 +103,12 @@ export function adminHtml() {
     <section class="card">
       <h2>AI 서버</h2>
       <div id="aiCurrent" class="muted">불러오는 중…</div>
+      <div class="row" style="margin:12px 0">
+        <button class="btn sec" type="button" data-ai-preset="amr-eco">AMR eco</button>
+        <button class="btn sec" type="button" data-ai-preset="amr-1214">AMR 1214</button>
+        <button class="btn sec" type="button" data-ai-preset="gemini-web">Gemini 웹</button>
+      </div>
+      <div class="muted">프리셋을 누르면 Base URL과 모델만 채워집니다. API 키 칸을 비워 두면 기존 저장 키가 유지되고, 다른 서버 키가 필요하면 직접 입력한 뒤 저장하세요.</div>
       <label class="field"><span>Base URL (예: https://amr-link.open-design.ai/v1)</span>
         <input id="aiBase" type="text" placeholder="https://…/v1" autocomplete="off" spellcheck="false"></label>
       <label class="field"><span>모델</span>
@@ -173,7 +179,7 @@ export function adminHtml() {
     </section>
   </div>
 </div>
-<script src="/admin.js?v=4"></script>
+<script src="/admin.js?v=5"></script>
 </body>
 </html>`;
 }
@@ -450,6 +456,20 @@ export function adminJs() {
     pwInput.value = "";
   });
   document.getElementById("reloadBtn").addEventListener("click", loadAll);
+  var AI_PRESETS = {
+    "amr-eco": { baseUrl: "https://amr-link.open-design.ai/v1", model: "deepseek-v4.1-flash-eco", label: "AMR eco" },
+    "amr-1214": { baseUrl: "https://amr-link.open-design.ai/v1", model: "deepseek-v4.1-flash-1214", label: "AMR 1214" },
+    "gemini-web": { baseUrl: "https://gemini.salesconquest.online/openai/v1", model: "gemini-auto", label: "Gemini 웹" }
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ai-preset]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var preset = AI_PRESETS[btn.getAttribute("data-ai-preset")];
+      if (!preset) return;
+      document.getElementById("aiBase").value = preset.baseUrl;
+      document.getElementById("aiModel").value = preset.model;
+      msg(document.getElementById("aiMsg"), preset.label + " 프리셋을 채웠습니다. API 키를 비워 두면 기존 키가 유지됩니다. 연결 테스트 후 저장하세요.", "ok");
+    });
+  });
   document.getElementById("aiSaveBtn").addEventListener("click", function () {
     var btn = document.getElementById("aiSaveBtn");
     var m = document.getElementById("aiMsg");
