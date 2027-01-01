@@ -282,6 +282,10 @@ async function resolveUpstream(env, wantServer) {
     apiKey = env.OPENCODE_API_KEY || "";
     keySource = apiKey ? "env" : "";
   }
+  if (!apiKey && server === "gemini") {
+    apiKey = env.GEMINI_PROXY_TOKEN || "";
+    keySource = apiKey ? "env" : "";
+  }
   return {
     server,
     active,
@@ -446,6 +450,9 @@ async function handleChat(req, env) {
         "content-type": "application/json",
         authorization: `Bearer ${upstreamCfg.apiKey}`,
       };
+      if (upstreamBase.includes("gemini.salesconquest.online")) {
+        upstreamHeaders["user-agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36";
+      }
       if (upstreamBase.includes("opencode.ai")) {
         upstreamHeaders["x-opencode-session"] = "ses_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
       }
@@ -1146,6 +1153,7 @@ async function handleAdmin(req, env, action) {
       const timer = setTimeout(() => ctl.abort(), 30000);
       try {
         const headers = { "content-type": "application/json", authorization: `Bearer ${apiKey}` };
+        if (base.includes("gemini.salesconquest.online")) headers["user-agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36";
         if (base.includes("opencode.ai")) headers["x-opencode-session"] = "ses_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
         res = await fetch(base, {
           method: "POST",
@@ -1269,6 +1277,7 @@ export default {
           aiServer: aiCfg ? aiCfg.server : "amr",
           aiModel: aiCfg ? aiCfg.model : (env.DEFAULT_MODEL || ""),
           opencodeKeyConfigured: !!env.OPENCODE_API_KEY,
+          geminiKeyConfigured: !!env.GEMINI_PROXY_TOKEN,
           vercelKeyConfigured: !!env.VERCEL_AI_GATEWAY_KEY,
           playConfigured: !!env.GOOGLE_SERVICE_ACCOUNT_JSON,
           devTokenEnabled: env.ENABLE_DEV_TOKEN === "1",
