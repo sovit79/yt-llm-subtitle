@@ -2,7 +2,7 @@
 
 시행일: 2027-01-01
 
-이 확장 프로그램은 사용자가 직접 연결하는 LLM API 방식과 선택형 선불 크레딧 방식을 제공합니다. 두 방식의 데이터 흐름이 다릅니다. `미확인`으로 표시된 항목은 공개 전에 확정해 채워야 합니다.
+이 확장 프로그램은 사용자가 직접 연결하는 LLM API 방식과 선택형 선불 크레딧 방식을 제공합니다. 두 방식의 데이터 흐름이 다릅니다. `대표 확인 필요`로 표시된 항목은 공개 전에 대표가 확인해 확정합니다.
 
 ## 1. 내 LLM API 키를 사용하는 방식
 
@@ -37,26 +37,47 @@
 |---|---|---|---|---|
 | Cloudflare, Inc. | 미국, 전 세계 네트워크 | Worker 실행, Durable Object 원장·주문 저장, 운영 로그 | 자막 텍스트(전달 후 저장 안 함), 라이선스 해시·크레딧 원장, 주문 기록, 요청 로그 | 원장·주문: 자동 삭제 없음 / 로그: 최대 7일 |
 | Anomaly Innovations, Inc. (OpenCode) | 미국 | 크레딧 번역 추론 중계 | 자막 텍스트, 모델 요청 | 프롬프트 미저장(상위 모델 제공자로 전달) |
-| 모델 제공자(모델별 상이) | 미확인 — 공개 전 확인 필요 | 실제 추론 | 자막 텍스트 | 모델별 상이(미확인 — 공개 전 확인 필요) |
+| 모델 제공자 12개사 (§4-1 표 참조) | 미국·중국·싱가포르 | 실제 추론 | 자막 텍스트 | 제공자별 상이 — 로그 30일(OpenAI·Anthropic·Alibaba Cloud·SpaceXSI), 55일(Google), 다수 고정기간 미공개 |
 | Vercel Inc. (Vercel AI Gateway) | 미국 | 폴백 추론(설정됨), 게이트웨이 메타데이터 로그 | 자막 텍스트(402/429 폴백 시) | 게이트웨이 메타데이터 로그 30일 |
 | Plus Five Five, Inc. (Resend) | 미국 | 라이선스 키 이메일 발송 | 수신자 이메일, 라이선스 키, 플랜·금액·결제일 | 이메일·로그 30일 |
 | 주식회사 유디아이디 (PayApp) | 대한민국 | PayApp 결제 | 휴대전화 번호 전체, 결제 금액, 상품명, 주문 ID | PayApp 개인정보처리방침 |
-| PayPal | 미확인 — 계정 등록 국가 확인 필요 | PayPal 결제 | 결제 금액·통화, 상품명, 주문 ID | PayPal 개인정보처리방침 |
+| PayPal (PayPal Holdings, Inc.) | 미국 법인(수령 계정 등록 국가는 대표 확인 필요) | PayPal 결제 | 결제 금액·통화, 상품명, 주문 ID | PayPal 개인정보처리방침 |
 
 - Cloudflare Worker 설정에는 처리를 특정 국가·지역으로 제한하는 설정이 없으며, Durable Object 저장 리전도 별도 지정되어 있지 않습니다. 따라서 관련 기록이 대한민국 밖에서 처리될 수 있습니다.
 - Vercel AI Gateway 문서는 Vercel이 요청·응답 본문을 요청 완료 후 보유하지 않는다고 설명하지만, 상위 모델 제공자의 처리 조건은 별도입니다.
+
+### 4-1. 모델 제공자별 법인·국가·보유기간 (공개 자료 기준, 2027-01-01 확인)
+
+프록시가 허용하는 17개 모델 ID의 접두어를 기준으로, 실제 추론을 처리하는 모델 제공자는 아래와 같습니다. 각 사의 공개 개인정보처리방침·데이터 보존 문서를 기준으로 기재했으며, 고정 보존기간을 공개하지 않는 제공자는 '고정기간 미공개'로 표시했습니다.
+
+| 모델 ID 접두어 | 법인명(공식 표기) | 국가 | API 입력·출력 보유기간(공개 자료) |
+|---|---|---|---|
+| `deepseek*` (기본 모델) | Hangzhou DeepSeek Artificial Intelligence Co., Ltd. | 중국 | 고정기간 미공개(필요한 기간 보유). Open Platform 정책상 **별도 서면 약정이 없으면 입력·출력을 암호화·비식별화 전제로 모델 학습·평가·개선에 사용할 수 있음** |
+| `glm*` | JINGSHENG HENGXING TECHNOLOGY PTE. LTD. (Z.ai) | 싱가포르 | 고정기간 미공개 — 대화 삭제 시 백엔드에서 즉시 삭제한다고 명시 |
+| `gpt*` | OpenAI OpCo, LLC | 미국 | API 입력·출력은 기본적으로 모델 학습에 미사용(명시적 옵트인 제외), 남용 모니터링 로그 최대 30일 |
+| `gemini*` | Google LLC | 미국 | 유료 API의 프롬프트·응답은 제품 개선에 미사용, 로그 기본 최대 55일 보관 |
+| `claude*` | Anthropic, PBC (EEA·영국·스위스는 Anthropic Ireland, Limited) | 미국 | 입력·출력 30일 이내 자동 삭제(계약상 ZDR 적용 시 예외, 플래그된 대화 최대 2년) |
+| `kimi*` | NOVASCENT PRIVATE LIMITED (Moonshot AI / Kimi) | 싱가포르 | 고정기간 미공개. Open Platform 기본 정책은 기업 고객 데이터 미학습, ZDR은 응답 반환 즉시 삭제 |
+| `minimax*` | Nanonoble Pte. Ltd. | 싱가포르 | 고정기간 미공개(필요한 기간 보유) |
+| `qwen*` | Alibaba Cloud (Singapore) Private Limited | 싱가포르 | 기본 30일 이내 보관, ZDR 계약 시 미보관(메타데이터·과금 로그 제외) |
+| `grok*` | SpaceX Super Intelligence LLC | 미국 | API 요청·응답 감사 목적으로 30일 보관, 명시적 허용 없이는 학습 미사용, 셀프서비스 ZDR 제공 |
+| `hy*` | Tencent Cloud International Pte. Ltd. | 싱가포르 | 고객 콘텐츠는 지시된 처리 완료 시 삭제 후 미보관(서비스 생성 콘텐츠 최대 7일) |
+| `step*` | Sparkling AI Pte. Ltd. | 싱가포르 | 고정기간 미공개(목적에 필요한 기간) |
+| `longcat*` | Beijing Kuxun Interactive Technology Co., Ltd. | 중국 | 고정기간 미공개(합리적으로 필요한 기간) |
+
+- 기본 모델 `deepseek-v4.1-flash`를 선택하면 자막 텍스트가 DeepSeek에 전달되며, DeepSeek은 위와 같이 별도 서면 약정이 없는 한 입력·출력을 모델 학습에 사용할 수 있다고 명시합니다. 모델별 처리 조건은 해당 제공자의 정책이 우선합니다.
+- 근거 문서(2027-01-01 확인): DeepSeek 개인정보처리방침·DeepSeek Open Platform 개인정보처리방침(cdn.deepseek.com/policies), Z.ai Privacy Policy(docs.z.ai/legal-agreement/privacy-policy), OpenAI Your data(developers.openai.com/api/docs/guides/your-data)·OpenAI Privacy Policy, Gemini API terms·logs policy(ai.google.dev/gemini-api), Anthropic privacy center·commercial terms, Kimi Open Platform privacy policy·zero-data-retention, MiniMax privacy policy(platform.minimax.io), Alibaba Cloud Model Studio data retention policy, xAI API docs FAQ·SpaceXSI Privacy Policy(x.ai/legal/privacy-policy), Tencent Cloud Hunyuan DPA, StepFun privacy policy, LongCat privacy policy(longcat.ai/platform/private/policy).
 
 ## 5. 보유기간 및 이용자 문의
 
 - 브라우저에 저장된 데이터는 확장 설정에서 캐시를 삭제하거나 확장을 제거하면 삭제할 수 있습니다.
 - 서버의 Durable Object에 저장되는 크레딧 원장·주문 기록에는 코드상 자동 삭제나 TTL 설정이 없어, 운영자는 삭제 요청을 받을 때까지 보관합니다.
-- 그 밖의 보유기간: Workers 로그 최대 7일(Cloudflare 문서), Vercel 게이트웨이 메타데이터 로그 30일(Vercel 문서), Resend 이메일·로그 30일(Resend 문서), OpenCode 프롬프트 미저장(모델 제공자 보유기간은 모델별 상이·미확인).
+- 그 밖의 보유기간: Workers 로그 최대 7일(Cloudflare 문서), Vercel 게이트웨이 메타데이터 로그 30일(Vercel 문서), Resend 이메일·로그 30일(Resend 문서), OpenCode 프롬프트 미저장(모델 제공자별 보유기간은 §4-1 표 참조).
 - 계정·주문·라이선스 등 데이터 삭제나 개인정보 처리 문의는 GitHub Issues를 이용해 주세요: https://github.com/sovit79/yt-llm-subtitle/issues
 
 ## 6. 공개 전 확정이 필요한 항목
 
-- 모델 제공자별 법인명·국가·보유기간
-- PayPal 수령 계정의 등록 국가·수령 법인
+- PayPal 수령 계정의 등록 국가·수령 법인 (대표 확인 필요)
 - Cloudflare Durable Object 실제 저장 리전
 
 ## English summary
@@ -67,4 +88,4 @@ In prepaid-credit mode, caption requests pass through the developer's Cloudflare
 
 The credit service stores a SHA-256 license-key hash, credit ledger, aggregate token usage, timestamps, and status. Operational logs may include request status, model, token usage, credit charge/balance, and part of the license hash; Workers Logs are retained for up to 7 days per Cloudflare documentation. Purchase and key-resend records may include the buyer's email, an email hash, an AES-GCM encrypted license key, order/payment metadata, provider references, UTM data, the requesting browser class, and the last four digits of a PayApp phone number. The full phone number is sent to PayApp (UDID Co., Ltd., Korea) for the payment request; PayPal receives the amount, currency, item name and order ID.
 
-License-key emails are sent through Resend (Plus Five Five, Inc., United States) immediately after payment, on a buyer's re-send request, or by an administrator; the recipient address, license key, plan/amount/date and message body are sent to Resend, which stores data in the United States and retains email and log data for 30 days per its documentation. Vercel AI Gateway metadata logs are retained for 30 days per Vercel documentation. Records in the Durable Object store have no automatic deletion in code and are kept until a deletion request is received. Remaining items to confirm before publication: model-provider legal entities, countries and retention periods; the PayPal receiving account's country and entity; and the Durable Object storage region.
+License-key emails are sent through Resend (Plus Five Five, Inc., United States) immediately after payment, on a buyer's re-send request, or by an administrator; the recipient address, license key, plan/amount/date and message body are sent to Resend, which stores data in the United States and retains email and log data for 30 days per its documentation. Vercel AI Gateway metadata logs are retained for 30 days per Vercel documentation. Records in the Durable Object store have no automatic deletion in code and are kept until a deletion request is received. Remaining items to confirm before publication: the PayPal receiving account's country and entity (owner confirmation pending); and the Durable Object storage region. Model-provider legal entities, countries and retention periods are listed in section 4-1 (official sources checked 2027-01-01); the default model's provider (DeepSeek) states that, absent a separate written agreement, submitted inputs and outputs may be used to train and improve its models after encryption and de-identification.
