@@ -1,15 +1,15 @@
 {
  "extName": {
-  "message": "유튜브 자막 번역 말투 8종 - 내 LLM으로 다시 번역"
+  "message": "유튜브 AI 자막 번역"
  },
  "shortName": {
-  "message": "AI 자막 리번역"
+  "message": "유튜브 AI 자막"
  },
  "extDesc": {
-  "message": "유튜브 자막을 내 LLM으로 다시 번역하고 귀엽게·상남자·반말·존댓말 등 말투 8종으로 바꿔 보여 줍니다. 이중 자막(원문/번역 동시 표시), 싱크 조정."
+  "message": "유튜브 AI 자막 번역: 유튜브 자막을 내 LLM으로 다시 번역하고 말투 8종으로 바꿔 보여 줍니다. 이중 자막(원문/번역), 싱크 조정, 107개 언어."
  },
  "actionTitle": {
-  "message": "AI 자막 설정 (유튜브에서 클릭)"
+  "message": "유튜브 AI 자막 번역 설정 (유튜브에서 클릭)"
  },
  "rateBannerText": {
   "message": "★ 도움됐다면 별점 한 번"
