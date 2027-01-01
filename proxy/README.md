@@ -1,4 +1,4 @@
-> Worker 배포 정본은 `yt-llm-subtitle-android/proxy` (wrangler.toml·tests·README). 이 리포의 `proxy/src`는 소스 사본이며, 수정 시 android 리포로 포트합니다 (2027-01-01 T2838).
+> Worker 배포 정본은 이 리포 `proxy/` (wrangler.toml·src·tests). `wrangler.toml`의 var 값은 라이브 Worker와 정합 상태다(2027-01-01 T2843). android 리포 `proxy/` 정리는 머지·배포 후 별건.
 
 # yt-llm-subtitle-proxy — 구독 검증 + OpenCode 중계 Worker
 
@@ -70,3 +70,7 @@ Play Console 사용자 및 권한에서 서비스 계정에 "재무 데이터 �
 다국어: `src/i18n.js` + `src/i18n-data.js`(47개 로케일). 확장 `i18n-data.js`의 기존 번역(앱명·서버명·문의/환불·복사 등)을 재사용하고 나머지 UI 문구는 `tools/gen-i18n.py`로 생성. `html lang`/`dir`(ar·he·fa·ur=RTL) 반영.
 
 보안 메모: 라이선스 키는 `ytk_`+160비트 랜덤, DB에는 SHA-256 해시만 저장. 주문 ID는 144비트 랜덤. 웹훅은 상수시간 비교 + 금액·통화·주문 대조 + 제공자 ref 멱등. PayPal IPN은 원문 역전송 검증 없이는 거부. 페이로드 크기 제한(체크아웃 2KB, 웹훅 32KB), 주문 생성 IP 레이트리밋, 충전 페이지 CSP `default-src 'none'`.
+
+## wrangler.toml
+
+2027-01-01(T2843): `wrangler.toml`은 android 저장소에서 편입했고, `ALLOWED_MODELS`·`DEFAULT_MODEL`·`OPENCODE_BASE`·`PACKAGE_NAME`은 라이브 Worker 설정과 일치시켰다. `npx wrangler deploy`는 대표 승인 후 집행.
