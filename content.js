@@ -414,10 +414,11 @@
   // ---------------------------------------------------------------------------
   // Rating prompt (store review banner + always-visible footer stars)
   // Banner shows only after >=3 completed translations with real success
-  // (successful chunks/completions). Closing snoozes 7 days; clicking the
-  // review link hides the banner permanently. Footer stars always show.
+  // (successful chunks/completions). Closing snoozes 7d, then 30d; the
+  // 3rd close (or clicking the review link) hides the banner permanently.
+  // Footer stars always show.
   // ---------------------------------------------------------------------------
-  const RATE_DEFAULT = { firstSeen: 0, uses: 0, successes: 0, dismissed: false, clicked: false, snoozeUntil: 0 };
+  const RATE_DEFAULT = { firstSeen: 0, uses: 0, successes: 0, dismissed: false, dismissals: 0, clicked: false, snoozeUntil: 0 };
   async function loadRateState() {
     try {
       const got = await chrome.storage.local.get({ [RATE_KEY]: RATE_DEFAULT });
@@ -505,8 +506,9 @@
       close.addEventListener('click', async (e) => {
         e.preventDefault();
         const s = await loadRateState();
+        s.dismissals = (Number(s.dismissals) || 0) + 1;
         s.dismissed = false;
-        s.snoozeUntil = Date.now() + L.RATE_SNOOZE_MS;
+        s.snoozeUntil = Date.now() + L.rateSnoozeMs(s.dismissals);
         await saveRateState(s);
         bar.hidden = true;
       });

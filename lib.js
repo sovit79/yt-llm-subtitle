@@ -1085,14 +1085,23 @@
 
   // Rating prompt state. Legacy {dismissed:true} (permanent hide in
   // <=1.10.4) migrates to a 7-day snooze so the banner can return once.
+  // Each close widens the gap (7d -> 30d -> 90d); the 3rd close hides
+  // the banner permanently (footer stars still always show).
   const RATE_SNOOZE_MS = 7 * 86400000;
+  function rateSnoozeMs(dismissals) {
+    const n = Math.max(0, Math.floor(Number(dismissals) || 0));
+    if (n >= 3) return 90 * 86400000;
+    if (n === 2) return 30 * 86400000;
+    return RATE_SNOOZE_MS;
+  }
   function normalizeRateState(raw, now) {
     const s = Object.assign(
-      { firstSeen: 0, uses: 0, successes: 0, dismissed: false, clicked: false, snoozeUntil: 0 },
+      { firstSeen: 0, uses: 0, successes: 0, dismissed: false, dismissals: 0, clicked: false, snoozeUntil: 0 },
       raw || {}
     );
     s.uses = Number(s.uses) || 0;
     s.successes = Number(s.successes) || 0;
+    s.dismissals = Math.max(0, Math.floor(Number(s.dismissals) || 0));
     s.snoozeUntil = Number(s.snoozeUntil) || 0;
     if (s.dismissed && !s.snoozeUntil) {
       s.snoozeUntil = (Number(now) || Date.now()) + RATE_SNOOZE_MS;
@@ -1105,7 +1114,7 @@
   function rateBannerEligible(raw, now) {
     const s = normalizeRateState(raw, now);
     const t = Number(now) || Date.now();
-    return !s.clicked && t >= s.snoozeUntil && s.uses >= 3 && s.successes > 0;
+    return !s.clicked && s.dismissals < 3 && t >= s.snoozeUntil && s.uses >= 3 && s.successes > 0;
   }
 
   root.YTSubLib = {
@@ -1142,6 +1151,7 @@
     pickSourceLangOptionValue,
     normalizeRateState,
     rateBannerEligible,
+    rateSnoozeMs,
     RATE_SNOOZE_MS
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

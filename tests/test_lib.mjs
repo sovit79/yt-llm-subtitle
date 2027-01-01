@@ -600,6 +600,24 @@ assert.equal(legacy.dismissed, false, 'legacy dismissed migrates');
 assert.equal(legacy.snoozeUntil, NOW + L.RATE_SNOOZE_MS, 'legacy dismissed -> 7d snooze');
 assert.equal(L.rateBannerEligible({ uses: 5, successes: 1, dismissed: true }, NOW), false, 'legacy dismissed hidden during snooze');
 
+// --- escalating snooze: each close widens the gap, 3rd close hides for good ---
+assert.equal(legacy.dismissals, 0, 'legacy migration keeps dismissals at 0');
+assert.equal(L.rateSnoozeMs(1), 7 * 86400000, '1st close snoozes 7d');
+assert.equal(L.rateSnoozeMs(2), 30 * 86400000, '2nd close snoozes 30d');
+assert.equal(L.rateSnoozeMs(3), 90 * 86400000, '3rd close snoozes 90d');
+assert.equal(L.rateSnoozeMs(4), 90 * 86400000, 'beyond 3rd close stays 90d');
+assert.equal(L.rateSnoozeMs(0), 7 * 86400000, 'no closes yet defaults to 7d');
+assert.equal(L.normalizeRateState({}, NOW).dismissals, 0, 'dismissals defaults to 0');
+assert.equal(L.normalizeRateState({ dismissals: '2' }, NOW).dismissals, 2, 'dismissals coerced to number');
+assert.equal(L.normalizeRateState({ dismissals: -1 }, NOW).dismissals, 0, 'negative dismissals clamped to 0');
+assert.equal(L.rateBannerEligible({ uses: 3, successes: 1, dismissals: 2, snoozeUntil: NOW - 1000 }, NOW), true, '2 closes: banner returns after snooze');
+assert.equal(L.rateBannerEligible({ uses: 3, successes: 1, dismissals: 3, snoozeUntil: NOW - 1000 }, NOW), false, '3 closes: permanent hide');
+assert.equal(L.rateBannerEligible({ uses: 3, successes: 1, dismissals: 3 }, NOW + 365 * 86400000), false, '3 closes: still hidden a year later');
+assert.equal(L.rateBannerEligible({ uses: 3, successes: 1, dismissals: 4 }, NOW + 365 * 86400000), false, '4 closes: permanent hide');
+const rateContentSrc = fs.readFileSync(path.join(root, 'content.js'), 'utf8');
+assert.ok(rateContentSrc.includes('s.dismissals = (Number(s.dismissals) || 0) + 1'), 'close handler counts dismissals');
+assert.ok(rateContentSrc.includes('s.snoozeUntil = Date.now() + L.rateSnoozeMs(s.dismissals)'), 'close handler uses escalating snooze');
+
 // --- manifest sanity --------------------------------------------------------
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 assert.equal(manifest.manifest_version, 3);
