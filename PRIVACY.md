@@ -2,7 +2,7 @@
 
 시행일: 2027-01-01
 
-이 확장 프로그램은 사용자가 직접 연결하는 LLM API 방식과 선택형 선불 크레딧 방식을 제공합니다. 두 방식의 데이터 흐름이 다릅니다. `대표 확인 필요`로 표시된 항목은 공개 전에 대표가 확인해 확정합니다.
+이 확장 프로그램은 사용자가 직접 연결하는 LLM API 방식과 선택형 선불 크레딧 방식을 제공합니다. 두 방식의 데이터 흐름이 다릅니다.
 
 ## 1. 내 LLM API 키를 사용하는 방식
 
@@ -41,9 +41,10 @@
 | Vercel Inc. (Vercel AI Gateway) | 미국 | 폴백 추론(설정됨), 게이트웨이 메타데이터 로그 | 자막 텍스트(402/429 폴백 시) | 게이트웨이 메타데이터 로그 30일 |
 | Plus Five Five, Inc. (Resend) | 미국 | 라이선스 키 이메일 발송 | 수신자 이메일, 라이선스 키, 플랜·금액·결제일 | 이메일·로그 30일 |
 | 주식회사 유디아이디 (PayApp) | 대한민국 | PayApp 결제 | 휴대전화 번호 전체, 결제 금액, 상품명, 주문 ID | PayApp 개인정보처리방침 |
-| PayPal (PayPal Holdings, Inc.) | 미국 법인(수령 계정 등록 국가는 대표 확인 필요) | PayPal 결제 | 결제 금액·통화, 상품명, 주문 ID | PayPal 개인정보처리방침 |
+| PayPal (PayPal Holdings, Inc.) | 미국 법인 · 수령 계정은 대한민국 등록 개인 명의 PayPal 계정 | PayPal 결제 | 결제 금액·통화, 상품명, 주문 ID | PayPal 개인정보처리방침 |
 
-- Cloudflare Worker 설정에는 처리를 특정 국가·지역으로 제한하는 설정이 없으며, Durable Object 저장 리전도 별도 지정되어 있지 않습니다. 따라서 관련 기록이 대한민국 밖에서 처리될 수 있습니다.
+- Cloudflare Worker 설정에는 처리를 특정 국가·지역으로 제한하는 설정이 없으며, Durable Object 저장 리전도 별도 지정되어 있지 않습니다. Cloudflare 문서에 따르면 Durable Object는 별도 지정이 없으면 최초 요청에 가까운 데이터센터에 생성되고 생성 후 위치가 바뀌지 않으므로, 특정 국가·지역에 고정되지 않습니다(2027-01-01 확인). 따라서 관련 기록이 대한민국 밖에서 처리·저장될 수 있습니다.
+- PayPal 결제는 PayPal 법인(PayPal Holdings, Inc., 미국)이 처리하고 대금은 개발자의 대한민국 등록 PayPal 계정으로 수취됩니다. 수령 계정은 별도 사업자·법인 계정이 아니라 이메일 주소로 식별되는 개인 명의 PayPal 계정이며, 확장 결제 페이지에 수령 이메일 주소가 표시됩니다. 한국 등록 PayPal 계정끼리는 송수취가 되지 않아 국내 결제는 PayApp(원화)으로 안내하고 PayPal(USD)은 해외 등록 계정 보유자용으로 제공합니다(저장소 `proxy/src/buy.js`·`docs/index.html` 안내, 2027-01-01 확인).
 - Vercel AI Gateway 문서는 Vercel이 요청·응답 본문을 요청 완료 후 보유하지 않는다고 설명하지만, 상위 모델 제공자의 처리 조건은 별도입니다.
 
 ### 4-1. 모델 제공자별 법인·국가·보유기간 (공개 자료 기준, 2027-01-01 확인)
@@ -75,11 +76,6 @@
 - 그 밖의 보유기간: Workers 로그 최대 7일(Cloudflare 문서), Vercel 게이트웨이 메타데이터 로그 30일(Vercel 문서), Resend 이메일·로그 30일(Resend 문서), OpenCode 프롬프트 미저장(모델 제공자별 보유기간은 §4-1 표 참조).
 - 계정·주문·라이선스 등 데이터 삭제나 개인정보 처리 문의는 GitHub Issues를 이용해 주세요: https://github.com/sovit79/yt-llm-subtitle/issues
 
-## 6. 공개 전 확정이 필요한 항목
-
-- PayPal 수령 계정의 등록 국가·수령 법인 (대표 확인 필요)
-- Cloudflare Durable Object 실제 저장 리전
-
 ## English summary
 
 This extension offers two data paths. In your-own-key mode, settings, the user-provided API key, cache, and progress stay in the browser extension's local storage; caption text is sent to the LLM endpoint selected by the user, not through the developer's proxy.
@@ -88,4 +84,4 @@ In prepaid-credit mode, caption requests pass through the developer's Cloudflare
 
 The credit service stores a SHA-256 license-key hash, credit ledger, aggregate token usage, timestamps, and status. Operational logs may include request status, model, token usage, credit charge/balance, and part of the license hash; Workers Logs are retained for up to 7 days per Cloudflare documentation. Purchase and key-resend records may include the buyer's email, an email hash, an AES-GCM encrypted license key, order/payment metadata, provider references, UTM data, the requesting browser class, and the last four digits of a PayApp phone number. The full phone number is sent to PayApp (UDID Co., Ltd., Korea) for the payment request; PayPal receives the amount, currency, item name and order ID.
 
-License-key emails are sent through Resend (Plus Five Five, Inc., United States) immediately after payment, on a buyer's re-send request, or by an administrator; the recipient address, license key, plan/amount/date and message body are sent to Resend, which stores data in the United States and retains email and log data for 30 days per its documentation. Vercel AI Gateway metadata logs are retained for 30 days per Vercel documentation. Records in the Durable Object store have no automatic deletion in code and are kept until a deletion request is received. Remaining items to confirm before publication: the PayPal receiving account's country and entity (owner confirmation pending); and the Durable Object storage region. Model-provider legal entities, countries and retention periods are listed in section 4-1 (official sources checked 2027-01-01); the default model's provider (DeepSeek) states that, absent a separate written agreement, submitted inputs and outputs may be used to train and improve its models after encryption and de-identification.
+License-key emails are sent through Resend (Plus Five Five, Inc., United States) immediately after payment, on a buyer's re-send request, or by an administrator; the recipient address, license key, plan/amount/date and message body are sent to Resend, which stores data in the United States and retains email and log data for 30 days per its documentation. Vercel AI Gateway metadata logs are retained for 30 days per Vercel documentation. Records in the Durable Object store have no automatic deletion in code and are kept until a deletion request is received. PayPal payments are processed by PayPal (PayPal Holdings, Inc., United States) and received into the developer's PayPal account registered in the Republic of Korea, an individual account identified by an email address whose address is shown on the extension's payment page. No storage region is configured for Cloudflare Durable Objects; per Cloudflare documentation a Durable Object is instantiated in a data center close to its first request and does not change locations afterwards, so records are not fixed to any country. Model-provider legal entities, countries and retention periods are listed in section 4-1 (official sources checked 2027-01-01); the default model's provider (DeepSeek) states that, absent a separate written agreement, submitted inputs and outputs may be used to train and improve its models after encryption and de-identification.
