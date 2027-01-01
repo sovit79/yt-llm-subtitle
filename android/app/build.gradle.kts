@@ -12,11 +12,11 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.sovit.ytllmsubtitle"
+        applicationId = "kr.yonglong.ytllmsubtitle"
         minSdk = 29
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.0.9"
+        versionCode = 11
+        versionName = "1.1.0"
     }
 
     buildFeatures {
@@ -24,7 +24,7 @@ android {
     }
 
     val ksProps = Properties().apply {
-        val f = file("C:/Users/sovit/src/yt-llm-subtitle-secrets/keystore.properties")
+        val f = file("/home/sovit/.secrets/ytllm-yonglong-upload/keystore.properties")
         if (f.exists()) f.inputStream().use { load(it) }
     }
     signingConfigs {
